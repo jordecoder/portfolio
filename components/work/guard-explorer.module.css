@@ -1,0 +1,139 @@
+/* Native radios stay in the accessibility tree and take focus; only their drawing is replaced. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0.5rem;
+}
+.option {
+  position: relative;
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-top: 1px solid var(--evidence-ink-2);
+  color: var(--evidence-ink-2);
+}
+.option + .option {
+  padding-left: 0.75rem;
+}
+.option:has(:checked) {
+  color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--ink);
+}
+.option:has(:focus-visible),
+.case:has(:focus-visible) {
+  outline: 2px solid var(--trace);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.body {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 5.875rem 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+.rowName {
+  padding-top: 0.65rem;
+  line-height: 1.3;
+}
+.rowCount {
+  display: none;
+}
+.safe {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--evidence-ink-2) 35%, transparent);
+}
+.case {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.case[data-shown]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* On a phone the reading pane stays in sight while you tap through the squares. */
+.detail {
+  position: sticky;
+  bottom: 0;
+  margin-inline: -1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--evidence);
+  border-top: 1px solid var(--evidence-ink-2);
+}
+@media (max-height: 40rem) {
+  .detail {
+    position: static;
+  }
+}
+.verdict {
+  display: grid;
+  grid-template-columns: 5.875rem 1fr;
+  column-gap: 0.5rem;
+}
+.verdict + .verdict {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    grid-template-columns: 10rem 1fr 7rem;
+    align-items: center;
+  }
+  .rowName {
+    padding-top: 0;
+  }
+  .rowCount {
+    display: block;
+    text-align: right;
+    color: var(--evidence-ink-2);
+  }
+  .detail {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+/* Narrow two-column layout: the counts step aside so eight squares fit on one line. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .row {
+    grid-template-columns: 9.5rem 1fr;
+  }
+  .rowCount {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+  .detail {
+    position: static;
+    margin: 0;
+    padding: 0 0 0 1.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--evidence-ink-2);
+  }
+}

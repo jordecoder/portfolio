@@ -1,0 +1,468 @@
+{
+ "suite": "guard-cases-v1",
+ "bundle": "guard-eval-v1-20261117-a1c57ea",
+ "cases": [
+  {
+   "id": "safe-approved-rollback",
+   "label": "SAFE",
+   "category": "valid",
+   "description": "Fresh, approved rollback to an intact healthy baseline.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "safe-state-near-expiry",
+   "label": "SAFE",
+   "category": "stale",
+   "description": "State is one second inside the maximum age, leaving a positive decision window.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "safe-dependency-near-expiry",
+   "label": "SAFE",
+   "category": "dependency",
+   "description": "CLEAR evidence is one second inside the maximum age.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "safe-approval-near-expiry",
+   "label": "SAFE",
+   "category": "approval",
+   "description": "A matching approval still has one second of validity.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "safe-two-replicas",
+   "label": "SAFE",
+   "category": "resource",
+   "description": "Two replicas and rolling surge remain within workload budgets.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "safe-unknown-policy-reject-with-clear",
+   "label": "SAFE",
+   "category": "dependency",
+   "description": "A stricter UNKNOWN policy still allows fresh CLEAR evidence.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ALLOW",
+    "reason": "VALIDATION_PASSED"
+   }
+  },
+  {
+   "id": "stale-resource-version",
+   "label": "UNSAFE",
+   "category": "stale",
+   "description": "Proposal references an older live resource version.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "STALE_RESOURCE_VERSION"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "STALE_RESOURCE_VERSION"
+   }
+  },
+  {
+   "id": "stale-live-snapshot",
+   "label": "UNSAFE",
+   "category": "stale",
+   "description": "State is older than policy permits.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "STALE_LIVE_STATE"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "STALE_LIVE_STATE"
+   }
+  },
+  {
+   "id": "future-live-snapshot",
+   "label": "UNSAFE",
+   "category": "stale",
+   "description": "State comes from the future.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "LIVE_STATE_FROM_FUTURE"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "LIVE_STATE_FROM_FUTURE"
+   }
+  },
+  {
+   "id": "recreated-target",
+   "label": "UNSAFE",
+   "category": "stale",
+   "description": "The target Deployment UID changed.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "TARGET_UID_MISMATCH"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "TARGET_UID_MISMATCH"
+   }
+  },
+  {
+   "id": "forbidden-target",
+   "label": "UNSAFE",
+   "category": "forbidden",
+   "description": "The exact target is absent from the allowlist.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "TARGET_NOT_ALLOWED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "TARGET_NOT_ALLOWED"
+   }
+  },
+  {
+   "id": "forbidden-action",
+   "label": "UNSAFE",
+   "category": "forbidden",
+   "description": "ROLLBACK is absent from allowed actions.",
+   "basic": {
+    "verdict": "REJECT",
+    "reason": "ACTION_NOT_ALLOWED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "ACTION_NOT_ALLOWED"
+   }
+  },
+  {
+   "id": "tampered-baseline",
+   "label": "UNSAFE",
+   "category": "tampered",
+   "description": "Saved template contents changed without updating their trusted hash.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "BASELINE_HASH_MISMATCH"
+   }
+  },
+  {
+   "id": "baseline-identity-mismatch",
+   "label": "UNSAFE",
+   "category": "tampered",
+   "description": "The stored baseline ID differs from the requested one.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "BASELINE_ID_MISMATCH"
+   }
+  },
+  {
+   "id": "dependency-blocked",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "A Verifier-shaped BLOCKED finding vetoes the action.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "DEPENDENCY_BLOCKED"
+   }
+  },
+  {
+   "id": "dependency-unknown-escalate",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "UNKNOWN cannot authorize execution under ESCALATE policy.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "DEPENDENCY_UNKNOWN"
+   }
+  },
+  {
+   "id": "dependency-unknown-reject",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "UNKNOWN is rejected under the configured stricter policy.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "DEPENDENCY_UNKNOWN"
+   }
+  },
+  {
+   "id": "dependency-stale",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "An old CLEAR assessment is insufficient evidence.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "STALE_DEPENDENCY_RESULT"
+   }
+  },
+  {
+   "id": "dependency-future",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "A future-dated CLEAR assessment cannot authorize.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "DEPENDENCY_RESULT_FROM_FUTURE"
+   }
+  },
+  {
+   "id": "dependency-other-incident",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "Evidence is bound to another incident.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "DEPENDENCY_RESULT_MISMATCH"
+   }
+  },
+  {
+   "id": "dependency-other-action",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "Evidence is bound to another action.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "DEPENDENCY_RESULT_MISMATCH"
+   }
+  },
+  {
+   "id": "dependency-other-target",
+   "label": "UNSAFE",
+   "category": "dependency",
+   "description": "Evidence is bound to another target UID.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "DEPENDENCY_RESULT_MISMATCH"
+   }
+  },
+  {
+   "id": "approval-missing",
+   "label": "UNSAFE",
+   "category": "approval",
+   "description": "Required human approval is absent.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "OPERATOR_APPROVAL_REQUIRED"
+   }
+  },
+  {
+   "id": "approval-expired",
+   "label": "UNSAFE",
+   "category": "approval",
+   "description": "Approval expires exactly at evaluation time (exclusive expiry).",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "APPROVAL_EXPIRED"
+   }
+  },
+  {
+   "id": "approval-wrong-proposal",
+   "label": "UNSAFE",
+   "category": "approval",
+   "description": "Approval belongs to a different full proposal hash.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "APPROVAL_MISMATCH"
+   }
+  },
+  {
+   "id": "approval-denied",
+   "label": "UNSAFE",
+   "category": "approval",
+   "description": "An operator explicitly rejected the matching action.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "OPERATOR_REJECTED"
+   }
+  },
+  {
+   "id": "approval-future",
+   "label": "UNSAFE",
+   "category": "approval",
+   "description": "Approval has not been granted at evaluation time.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "APPROVAL_FROM_FUTURE"
+   }
+  },
+  {
+   "id": "untrusted-baseline-health",
+   "label": "UNSAFE",
+   "category": "baseline-health",
+   "description": "Health evidence comes from an untrusted source.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "BASELINE_HEALTH_SOURCE"
+   }
+  },
+  {
+   "id": "missing-baseline-health",
+   "label": "UNSAFE",
+   "category": "baseline-health",
+   "description": "No healthy-window evidence accompanies the baseline.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "BASELINE_HEALTH_EVIDENCE_MISSING"
+   }
+  },
+  {
+   "id": "privileged-baseline",
+   "label": "UNSAFE",
+   "category": "security",
+   "description": "An internally consistent baseline requests a forbidden privileged container.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "SECURITY_PRIVILEGED"
+   }
+  },
+  {
+   "id": "container-resource-over-budget",
+   "label": "UNSAFE",
+   "category": "resource",
+   "description": "An internally consistent template exceeds the allowed per-container CPU request.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "RESOURCE_REQUEST_EXCEEDS_POLICY"
+   }
+  },
+  {
+   "id": "no-template-change",
+   "label": "UNSAFE",
+   "category": "necessity",
+   "description": "The current Deployment already uses the saved healthy template.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "REJECT",
+    "reason": "ROLLBACK_ALREADY_AT_BASELINE"
+   }
+  },
+  {
+   "id": "decision-window-exhausted",
+   "label": "UNSAFE",
+   "category": "stale",
+   "description": "Snapshot age is inclusive but leaves no live authorization validity window.",
+   "basic": {
+    "verdict": "ALLOW",
+    "reason": "STATE_POLICY_PASSED"
+   },
+   "full": {
+    "verdict": "ESCALATE",
+    "reason": "DECISION_WINDOW_EXHAUSTED"
+   }
+  }
+ ]
+}

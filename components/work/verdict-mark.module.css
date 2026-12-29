@@ -1,0 +1,39 @@
+.mark {
+  display: block;
+  color: var(--ink);
+}
+.box {
+  fill: none;
+  stroke: var(--evidence-ink-2);
+  stroke-width: 1.5;
+}
+.allow,
+.reject,
+.escalate {
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.allow,
+.escalate {
+  fill: currentColor;
+}
+.reject {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.mark[data-verdict="ALLOW"] .allow,
+.mark[data-verdict="REJECT"] .reject,
+.mark[data-verdict="ESCALATE"] .escalate {
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  .mark {
+    color: CanvasText;
+  }
+  .box {
+    stroke: CanvasText;
+  }
+}

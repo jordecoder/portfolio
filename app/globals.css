@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/*
+ * Tokens. Components use these names only, never raw hex.
+ * White carries claims, sand carries evidence, cobalt is the thread between them.
+ */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --ink: #23262b;
+  --ink-2: #565c65;
+  --rule: #dcdedf;
+  --control: #7a8088;
+  --evidence: #ece6da;
+  --evidence-ink-2: #5c564b;
+  --trace: #1f4fd8;
+  --trace-soft: #e6ecfb;
+  --on-trace: #ffffff;
+  --absent: #8a5a00;
+  --scrim: rgb(35 38 43 / 0.45);
+
+  /* Emil Kowalski's curves, from the emil-design-eng skill. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-panel: 260ms;
+  --dur-draw: 700ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #212429;
+    --ink: #ece8df;
+    --ink-2: #aeb2b8;
+    --rule: #3b4047;
+    --control: #7d848d;
+    --evidence: #2f3238;
+    --evidence-ink-2: #b9b3a6;
+    --trace: #9db8ff;
+    --trace-soft: #2b3550;
+    --on-trace: #1a1d21;
+    --absent: #e2b765;
+    --scrim: rgb(0 0 0 / 0.55);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #212429;
+  --ink: #ece8df;
+  --ink-2: #aeb2b8;
+  --rule: #3b4047;
+  --control: #7d848d;
+  --evidence: #2f3238;
+  --evidence-ink-2: #b9b3a6;
+  --trace: #9db8ff;
+  --trace-soft: #2b3550;
+  --on-trace: #1a1d21;
+  --absent: #e2b765;
+  --scrim: rgb(0 0 0 / 0.55);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-control: var(--control);
+  --color-evidence: var(--evidence);
+  --color-evidence-ink-2: var(--evidence-ink-2);
+  --color-trace: var(--trace);
+  --color-trace-soft: var(--trace-soft);
+  --color-on-trace: var(--on-trace);
+  --color-absent: var(--absent);
+  --color-scrim: var(--scrim);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-commit), ui-monospace, monospace;
+}
+
+/* Follows the toggle first, then the system. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) { @slot; }
+  }
+  &:where([data-theme="dark"] *) { @slot; }
+}
+
+/* For hover effects that move something. Touch screens fire false hovers on tap. */
+@custom-variant fine-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @slot; }
+  }
+}
+
+/*
+ * Type steps. Each sets size, line height, weight, width and tracking together.
+ * Mona Sans has a width axis: the louder the text, the wider it runs, and facts run narrow.
+ * Most of the axis lies below 100%, so the narrow steps are what make the difference visible.
+ */
+@utility type-display {
+  font-size: clamp(2.5rem, 1.75rem + 3.333vw, 4.75rem);
+  line-height: 1.02;
+  font-weight: 650;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+}
+@utility type-title {
+  font-size: clamp(2rem, 1.583rem + 1.852vw, 3.25rem);
+  line-height: 1.06;
+  font-weight: 650;
+  font-stretch: 120%;
+  letter-spacing: -0.03em;
+}
+@utility type-heading {
+  font-size: clamp(1.625rem, 1.417rem + 0.926vw, 2.25rem);
+  line-height: 1.12;
+  font-weight: 650;
+  font-stretch: 115%;
+  letter-spacing: -0.022em;
+}
+@utility type-subhead {
+  font-size: clamp(1.25rem, 1.208rem + 0.185vw, 1.375rem);
+  line-height: 1.25;
+  font-weight: 600;
+  font-stretch: 105%;
+  letter-spacing: -0.012em;
+}
+@utility type-lead {
+  font-size: clamp(1.1875rem, 1.146rem + 0.185vw, 1.3125rem);
+  line-height: 1.5;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.006em;
+}
+@utility type-body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+@utility type-small {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 400;
+  font-stretch: 90%;
+  letter-spacing: 0.003em;
+}
+@utility type-fine {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-weight: 400;
+  font-stretch: 90%;
+  letter-spacing: 0.006em;
+}
+
+/* Press feedback for anything that behaves like a button. */
+@utility press {
+  transition: scale var(--dur-press) var(--ease-out);
+  &:active:not(:disabled) { scale: 0.97; }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active:not(:disabled) { scale: none; opacity: 0.7; }
+  }
+}
+
+/* Always underlined. The line thickens on hover instead of changing colour. */
+@utility text-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  @media (hover: hover) {
+    &:hover { text-decoration-thickness: 2px; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.1; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--trace); outline-offset: 3px; }
+  ::selection { background: var(--trace); color: var(--on-trace); }
+  a, button, summary, [role="button"] { cursor: pointer; }
+}
+
+/* Set by the theme toggle for one frame, so every colour changes at once. */
+[data-switching], [data-switching] *, [data-switching] ::before, [data-switching] ::after { transition: none !important; }
+
+/* Controls that do nothing without JavaScript. */
+@media (scripting: none) {
+  [data-needs-js] { display: none !important; }
+}
+
+/* Paper is white, whichever theme is on screen. */
+@media print {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    color-scheme: light;
+    --page: #ffffff;
+    --ink: #23262b;
+    --ink-2: #565c65;
+    --rule: #dcdedf;
+    --control: #7a8088;
+    --evidence: #ece6da;
+    --evidence-ink-2: #5c564b;
+    --trace: #1f4fd8;
+    --trace-soft: #e6ecfb;
+    --on-trace: #ffffff;
+    --absent: #8a5a00;
+  }
+  [data-shell] { display: none !important; }
+}

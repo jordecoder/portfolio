@@ -1,0 +1,48 @@
+/* The excerpt scales with its own box, so all five lines fit from 616px and scroll below that. */
+.box {
+  container-type: inline-size;
+}
+.scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control) transparent;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+.scroll:focus-visible {
+  outline-offset: -4px;
+}
+.line {
+  display: grid;
+  grid-template-columns: 2ch max-content;
+  min-width: max-content;
+}
+.number {
+  display: none;
+}
+.number,
+.added {
+  color: var(--evidence-ink-2);
+  user-select: none;
+}
+.comment {
+  color: var(--evidence-ink-2);
+}
+.keyword {
+  font-weight: 700;
+}
+
+@container (min-width: 38.5rem) {
+  .scroll {
+    /* The longest line is 72 characters with its gutter, about 43.5em. The 3rem is the panel's padding. */
+    font-size: clamp(0.8125rem, calc((100cqi - 3rem) / 43.5), 1rem);
+  }
+  .line {
+    grid-template-columns: 6ch 2ch max-content;
+  }
+  .number {
+    display: block;
+  }
+}
