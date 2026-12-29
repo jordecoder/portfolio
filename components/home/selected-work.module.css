@@ -1,0 +1,12 @@
+/* The project's name is the link, stretched over the whole row. Other links sit above it. */
+.project { position: relative; }
+.cover::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 18px; }
+.cover:focus-visible { outline: none; }
+.cover:focus-visible::after { outline: 2px solid var(--trace); outline-offset: 10px; }
+.above { position: relative; z-index: 2; }
+
+@media (hover: hover) and (pointer: fine) {
+  .project:hover:not(:has(.above:hover)) .button { background: var(--trace); border-color: var(--trace); color: var(--on-trace); }
+}
+/* Pressing the other link should not press the row. */
+.project:has(.above:active) { scale: none; }

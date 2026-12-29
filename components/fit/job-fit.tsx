@@ -4,18 +4,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { sourceById } from "@/content/sources";
 import { matchRequirements, readJob, type FitRow as Row, type FitStatus } from "@/lib/search";
-import { FitKey, fitStatuses } from "./fit-key";
+import { fitStatuses, FitSummary } from "./fit-key";
 import { FitRow } from "./fit-row";
 import { sampleJob } from "./sample-job";
 
-type Result = { rows: readonly Row[]; leftOut: readonly string[]; cut: boolean };
+type Result = { rows: readonly Row[]; cut: boolean };
 
 /** This tab only. It is never sent, and it goes when the tab closes. */
 const STORE = "job-fit";
 
 function check(text: string): Result {
-  const { leftOut, cut } = readJob(text);
-  return { rows: matchRequirements(text), leftOut, cut };
+  return { rows: matchRequirements(text), cut: readJob(text).cut };
 }
 
 export function JobFit() {
@@ -82,7 +81,7 @@ export function JobFit() {
         <textarea
           ref={area}
           id="job-text"
-          rows={11}
+          rows={9}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -91,20 +90,20 @@ export function JobFit() {
           spellCheck={false}
           aria-invalid={problem ? true : undefined}
           aria-describedby={problem ? "job-problem job-privacy" : "job-privacy"}
-          className="type-body mt-2 block w-full resize-y rounded-[6px] border border-control bg-page px-4 py-3 text-ink"
+          className="type-body mt-2 block w-full resize-y rounded-[14px] border border-control bg-page px-5 py-4 text-ink"
         />
         {problem ? (
           <p id="job-problem" role="alert" className="mt-3 max-w-[65ch]">
             {problem === "empty"
-              ? "Paste a job description first, or use the sample advert."
+              ? "Paste a job description first, or try the sample."
               : "Nothing in that text reads as a requirement. The search looks for named skills and phrases such as “experience with”, so try pasting the requirements section."}
           </p>
         ) : null}
         <p id="job-privacy" className="type-small mt-3 max-w-[65ch] text-ink-2">
-          The text stays in this browser tab. It is never sent anywhere, and it goes when you close the tab.
+          Your text stays in this browser tab and is never sent anywhere.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Button type="submit">Check the requirements</Button>
+          <Button type="submit">Check the job</Button>
           <Button
             look="line"
             onClick={() => {
@@ -112,66 +111,42 @@ export function JobFit() {
               run(sampleJob);
             }}
           >
-            Use a sample advert
+            Try a sample
           </Button>
           {text ? <Button look="quiet" onClick={clear}>Clear</Button> : null}
         </div>
       </form>
 
-      <div className="mt-16 md:mt-24">
-        <h2 ref={heading} tabIndex={-1} className="type-heading outline-none">
-          {result ? `${result.rows.length} ${result.rows.length === 1 ? "requirement" : "requirements"} read` : "How to read the result"}
-        </h2>
-        <div className="mt-8">
-          <FitKey counts={counts} inPart={result?.rows.filter((r) => r.partial).length} />
+      {result && counts ? (
+        <div key={result.rows[0].requirement} className="swap-in mt-14 md:mt-20">
+          <h2 ref={heading} tabIndex={-1} className="type-title outline-none">
+            {result.rows.length} {result.rows.length === 1 ? "requirement" : "requirements"}
+          </h2>
+          <div className="mt-6"><FitSummary counts={counts} partly={result.rows.filter((r) => r.partial).length} /></div>
+          {result.cut ? <p className="type-small mt-4 text-ink-2">That was a long text, so only the first 60 requirements were read.</p> : null}
+          <Results rows={result.rows} />
         </div>
-      </div>
-
-      {result ? <Results result={result} /> : null}
+      ) : null}
     </>
   );
 }
 
-function Results({ result: { rows, leftOut, cut } }: { result: Result }) {
+function Results({ rows }: { rows: readonly Row[] }) {
   return (
     <>
-      <div className="type-small mt-12 grid max-w-[65ch] gap-y-2 text-ink-2">
-        <p>Words in bold are what the search looked for. Source links open in a new tab, so your text stays here.</p>
-        {cut ? <p>That was a long text. Only the first part was read, up to 60 requirements.</p> : null}
-      </div>
-
       {fitStatuses.map(({ id, label }) => {
         const group = rows.filter((r) => r.status === id);
         if (group.length === 0) return null;
         return (
           <section key={id} aria-labelledby={`fit-${id}`} className="mt-12 md:mt-16">
-            <h3 id={`fit-${id}`} className="type-subhead mb-4">{label}</h3>
-            <ul className="border-b border-rule">
+            <h3 id={`fit-${id}`} className="type-heading">{label}</h3>
+            <ul className="mt-3 grid gap-y-2">
               {group.map((row) => <FitRow key={row.requirement} row={row} />)}
             </ul>
           </section>
         );
       })}
-
-      <div className="mt-12 grid gap-y-8 md:mt-16 lg:grid-cols-12 lg:gap-x-6">
-        <div className="lg:col-span-5">
-          <h3 className="type-subhead">What this does not show</h3>
-          <p className="mt-3 max-w-[60ch]">
-            It matches words, not meaning. It can miss a skill the advert puts another way, and it can&apos;t judge depth. Read it as a list of what to open and what to ask me.
-          </p>
-          <CopyResult rows={rows} />
-        </div>
-        {leftOut.length > 0 ? (
-          <details className="lg:col-span-6 lg:col-start-7">
-            <summary className="type-small flex min-h-11 items-center font-medium underline underline-offset-4">
-              {leftOut.length === 1 ? "One line" : `${leftOut.length} lines`} it didn&apos;t read as a requirement
-            </summary>
-            <ul className="type-small mt-2 grid max-w-[65ch] gap-y-1.5 text-ink-2 [overflow-wrap:anywhere]">
-              {leftOut.map((line, i) => <li key={i}>{line}</li>)}
-            </ul>
-          </details>
-        ) : null}
-      </div>
+      <CopyResult rows={rows} />
     </>
   );
 }
@@ -205,11 +180,10 @@ function asText(rows: readonly Row[]): string {
           `- ${row.requirement}`,
           ...row.matches.flatMap(({ claim }) => [
             `  ${claim.text}`,
-            ...claim.sources.map((s) => sourceById[s]).map((s) => ("url" in s ? `    ${s.title}: ${s.url}` : `    ${s.title}`)),
-            ...(claim.limit ? [`    What this does not show: ${claim.limit}`] : []),
+            ...claim.sources.map((s) => sourceById[s]).flatMap((s) => ("url" in s ? [`    ${s.title}: ${s.url}`] : [])),
           ]),
-          ...(row.skills.length > 0 ? [`  No public link: ${row.skills.join(", ")}`] : []),
-          ...(row.missing.length > 0 ? [`  No match found: ${row.missing.join(", ")}`] : []),
+          ...(row.skills.length > 0 ? [`  On my résumé: ${row.skills.join(", ")}`] : []),
+          ...(row.missing.length > 0 ? [`  Not found: ${row.missing.join(", ")}`] : []),
         ].join("\n"),
       );
       return `${label}\n${body.join("\n")}`;

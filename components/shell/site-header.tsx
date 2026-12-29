@@ -12,7 +12,7 @@ const projects = work.map(({ slug, title, summary, stack }) => ({ slug, title, s
 /** On a phone the name and links run at 75 to 80% width, so the whole navigation fits without a menu button. */
 export function SiteHeader() {
   return (
-    <header data-shell className="sticky top-0 z-40 border-b border-rule bg-page">
+    <header data-shell="header" className="sticky top-0 z-40 bg-page">
       <Container className="flex h-14 items-center md:h-15">
         <Link
           href="/"

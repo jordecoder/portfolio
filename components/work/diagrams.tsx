@@ -2,100 +2,79 @@ import type { CSSProperties, ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
 import styles from "./diagrams.module.css";
 
-const at = (x: number, w?: number) => ({ "--x": `${x}%`, "--w": w === undefined ? undefined : `${w}%` }) as CSSProperties;
+type Step = { name: string; words: string; key?: boolean };
 
-/** Sentinel: who decides, who acts, and which parts I built. */
-export function SentinelParts({ className }: { className?: string }) {
-  const steps: { name: string; mine?: boolean; words: string }[] = [
-    { name: "Propose", words: "A language model reads the evidence and suggests a repair." },
-    { name: "Decide", mine: true, words: "The Guard answers allow, reject or escalate." },
-    { name: "Carry out", words: "The repair runs only once it is allowed." },
-    { name: "Check", words: "Has the service actually recovered?" },
-  ];
+/** Steps in order, left to right or top to bottom. The one that matters most is filled. */
+function Steps({ steps, note }: { steps: readonly Step[]; note?: string }) {
   return (
-    <figure className={className}>
-      <div className={styles.parts}>
-        <ol className={styles.steps}>
-          {steps.map((s) => (
-            <Part key={s.name} as="li" {...s} />
-          ))}
-        </ol>
-        <Part name="Approval service" mine words="Records a person's answer when one is needed." className={styles.approval} />
-        <Part name="Analytics dashboard" mine words="A read-only view of incidents, decisions and recoveries." className={styles.dashboard} />
-      </div>
-      <figcaption className="type-small mt-4 text-ink-2">The filled parts are mine.</figcaption>
+    <figure>
+      <ol className={styles.steps} style={{ "--count-of": steps.length } as CSSProperties}>
+        {steps.map((s, i) => (
+          <li key={s.name} className={cx(styles.step, s.key && styles.key)}>
+            <p className="type-subhead"><span className={styles.number}>{i + 1}</span>{s.name}</p>
+            <p className="type-small mt-1.5">{s.words}</p>
+          </li>
+        ))}
+      </ol>
+      {note ? <figcaption className="type-small mt-3 text-ink-2">{note}</figcaption> : null}
     </figure>
   );
 }
 
-function Part({ as: Tag = "div", name, words, mine, className }: { as?: "div" | "li"; name: string; words: string; mine?: boolean; className?: string }) {
+export function SentinelParts() {
   return (
-    <Tag className={cx(styles.part, mine && styles.mine, className)}>
-      <p className="type-subhead">
-        {name}
-        {mine && <span className="sr-only"> (my part)</span>}
-      </p>
-      <p className="type-small mt-1">{words}</p>
-    </Tag>
+    <Steps
+      note="I built the filled step, the approval service behind it and the dashboard."
+      steps={[
+        { name: "Propose", words: "A language model suggests a repair." },
+        { name: "Decide", words: "The Guard allows it, rejects it or asks a person.", key: true },
+        { name: "Carry out", words: "The repair runs only if it is allowed." },
+        { name: "Check", words: "Has the service recovered?" },
+      ]}
+    />
   );
 }
 
-/** Retrieval: five separate jobs, and the one that can say no. */
-export function RetrievalStages({ className }: { className?: string }) {
-  const stages: { name: string; words: string; otherwise?: string }[] = [
-    { name: "Rewrite", words: "Turn the question into a better search." },
-    { name: "Retrieve", words: "Pull passages from the approved documents." },
-    { name: "Filter", words: "Drop the weak matches." },
-    {
-      name: "Check",
-      words: "Is there enough left to answer?",
-      otherwise: "If not, refine the search, or give a limited answer that says what is missing.",
-    },
-    { name: "Write", words: "Only now write the report." },
-  ];
+export function RetrievalStages() {
   return (
-    <ol className={cx(styles.stages, className)}>
-      {stages.map((s) => (
-        <li key={s.name} data-gate={s.otherwise ? "" : undefined}>
-          <p className="type-subhead">{s.name}</p>
-          <p className="type-small mt-1 text-ink-2">{s.words}</p>
-          {s.otherwise && <p className={cx("type-small", styles.otherwise)}>{s.otherwise}</p>}
-        </li>
-      ))}
-    </ol>
+    <Steps
+      steps={[
+        { name: "Rewrite", words: "Turn the question into a better search." },
+        { name: "Retrieve", words: "Pull passages from the documents." },
+        { name: "Filter", words: "Drop the weak matches." },
+        { name: "Check", words: "Enough left? If not, search again or say what is missing.", key: true },
+        { name: "Write", words: "Only now write the report." },
+      ]}
+    />
   );
 }
 
-/** Robot: the two ways the motors stop. A drawing of the design, not a recording. */
-export function CommandExpiry({ className }: { className?: string }) {
+const at = (x: number, w?: number) => ({ "--x": `${x}%`, "--w": w === undefined ? undefined : `${w}%` }) as CSSProperties;
+
+/** Robot: the two ways the motors stop. Commands on top, motors underneath, time running left to right. */
+export function CommandExpiry() {
   return (
-    <figure className={cx(styles.robot, className)}>
-      <div className={styles.lanes}>
-        <Lane title="If the commands go quiet" words="Each command expires after one second by default. With no new one, the motors stop.">
-          {[0, 9, 18, 27, 36, 45].map((x) => <span key={x} className={styles.tick} style={at(x)} />)}
-          <span className={styles.motor}><span className={styles.running} style={at(75)} /></span>
-          <span className={styles.second} style={at(45, 30)} />
-          <span className={cx("type-fine", styles.note)} style={at(45, 30)}>1 second</span>
-        </Lane>
-        <Lane title="If an urgent stop arrives" words="It skips the queue and cancels every command sent before it.">
-          {[0, 9, 18, 27, 36].map((x) => <span key={x} className={styles.tick} style={at(x)} />)}
-          <span className={styles.tick} data-stop="" style={at(42)} />
-          <span className={styles.motor}><span className={styles.running} style={at(42)} /></span>
-          <span className={cx("type-fine", styles.note)} data-near="" style={at(42)}>Urgent stop</span>
-        </Lane>
-      </div>
-      <figcaption className="type-small mt-4 text-balance text-ink-2">
-        Marks on top are commands, the bar is the motors running. Drawn from the design, not from a recording.
-      </figcaption>
+    <figure className={styles.lanes}>
+      <Lane title="If commands stop arriving" words="Each one expires after a second, so the motors stop.">
+        {[0, 9, 18, 27, 36, 45].map((x) => <span key={x} className={styles.tick} style={at(x)} />)}
+        <span className={styles.motor}><span className={styles.running} style={at(75)} /></span>
+        <span className={cx("type-fine", styles.note)} style={at(45, 30)}>1 second</span>
+      </Lane>
+      <Lane title="If an urgent stop arrives" words="It skips the queue and cancels every earlier command.">
+        {[0, 9, 18, 27, 36].map((x) => <span key={x} className={styles.tick} style={at(x)} />)}
+        <span className={styles.tick} data-stop="" style={at(42)} />
+        <span className={styles.motor}><span className={styles.running} style={at(42)} /></span>
+        <span className={cx("type-fine", styles.note)} data-near="" style={at(42)}>Urgent stop</span>
+      </Lane>
     </figure>
   );
 }
 
 function Lane({ title, words, children }: { title: string; words: string; children: ReactNode }) {
   return (
-    <div>
-      <p className="type-small font-semibold">{title}</p>
-      <p className="type-small text-ink-2">{words}</p>
+    <div className="rounded-[14px] bg-tint p-5 md:p-6">
+      <p className="type-subhead">{title}</p>
+      <p className="type-small mt-1 text-ink-2">{words}</p>
       <div aria-hidden="true" className={styles.time}>{children}</div>
     </div>
   );

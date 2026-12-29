@@ -28,19 +28,19 @@ export const roles: readonly Role[] = [
     bullets: [
       { text: "Built an agentic retrieval-augmented generation (RAG) assistant with LlamaIndex and GPT-4o that retrieves evidence and drafts investigation reports.", lens: ["ai", "software", "data"], claim: "rag-gate" },
       { text: "Added query rewriting and weak-match filtering around LanceDB vector search.", lens: ["ai", "data"], claim: "rag-gate" },
-      { text: "Designed an evidence check that refines weak queries or limits the answer when there is too little to go on.", lens: ["ai", "software"], claim: "rag-gate" },
-      { text: "Combined vector search with BM25 keyword scoring, and added GraphRAG so questions that span several documents can be answered.", lens: ["ai", "data"] },
+      { text: "Designed an evidence check that refines weak queries or limits the answer.", lens: ["ai", "software"], claim: "rag-gate" },
+      { text: "Combined vector and BM25 search, and added GraphRAG for multi-document questions.", lens: ["ai", "data"] },
     ],
   },
   {
     id: "lyza", title: "Coding Instructor", org: "Lyza Education", start: "2025-12", end: "2026-07",
-    bullets: [{ text: "Taught Python and computational thinking through exercises in algorithm design and problem-solving.", lens: ["software", "ai", "data"], claim: "teaching" }],
+    bullets: [{ text: "Taught Python and computational thinking through algorithm and problem-solving exercises.", lens: ["software", "ai", "data"], claim: "teaching" }],
   },
   {
     id: "azendian", title: "Data Engineering Intern", org: "Azendian Solutions", start: "2022-07", end: "2023-01",
     bullets: [
       { text: "Designed physical data models in erwin for machine learning outputs and model drift monitoring on an education analytics platform.", lens: ["data", "ai", "software"], claim: "azendian-models" },
-      { text: "Wrote source-to-target mappings and built the SQL ETL pipelines that produced its business intelligence datasets.", lens: ["data", "software"], claim: "azendian-models" },
+      { text: "Wrote source-to-target mappings and SQL ETL pipelines for its business intelligence datasets.", lens: ["data", "software"], claim: "azendian-models" },
     ],
   },
 ];
@@ -51,7 +51,7 @@ export const projects: readonly Project[] = [
     bullets: [
       { text: "Co-built an LLM-agent self-recovery system for Kubernetes. Its root-cause agent ranked the correct service first in 39 of 50 RCAEval fault cases.", lens: ["ai", "software", "data"], claim: "rca-39-of-50" },
       { text: "Owned the recovery Guard, which checks each proposed rollback, restart or scale action against live cluster state, trusted baselines and resource limits before anything runs.", lens: ["software", "ai", "data"], claim: "guard-zero-unsafe" },
-      { text: "Cut unsafe approvals on 27 synthetic cases from 21 (state and policy checks only) to 0, and rejected no safe case.", lens: ["ai", "software", "data"], claim: "guard-zero-unsafe" },
+      { text: "Cut unsafe approvals from 21 to 0 across 27 synthetic cases, and rejected no safe case.", lens: ["ai", "software", "data"], claim: "guard-zero-unsafe" },
       { text: "Built the React analytics dashboard and the service that records a person's approval.", lens: ["software", "data"], claim: "sentinel-dashboard" },
       { text: "Placed 2nd at the Dell Innovate Award 2026 with the team.", lens: ["software", "ai", "data"], claim: "dell-award" },
     ],

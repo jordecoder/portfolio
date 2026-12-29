@@ -1,27 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { cx } from "@/components/ui/cx";
-import { Mono } from "@/components/ui/mono";
-import {
-  gateNames,
-  guardCases,
-  safeGroup,
-  stopped,
-  tally,
-  unsafeGroups,
-  verdictNames,
-  type Gate,
-  type GuardCase,
-  type GuardGroup,
-} from "./guard-data";
-import { ReasonCode } from "./reason-code";
+import { Panel } from "@/components/ui/panel";
+import { gateNames, guardCases, safeGroup, tally, unsafeGroups, verdictNames, type Gate, type GuardCase } from "./guard-data";
 import { VerdictKey, VerdictMark } from "./verdict-mark";
 import styles from "./guard-explorer.module.css";
 
 const gates: readonly Gate[] = ["basic", "full"];
 const unsafe = unsafeGroups.flatMap((g) => g.cases);
-const groupName = Object.fromEntries(unsafeGroups.map((g) => [g.id, g.name]));
 
 /** Two native radio groups: one picks the checks, the other picks a case. Arrow keys move through both. */
 export function GuardExplorer() {
@@ -29,96 +16,79 @@ export function GuardExplorer() {
   const [gate, setGate] = useState<Gate>("full");
   const [picked, setPicked] = useState("tampered-baseline");
   const [pointed, setPointed] = useState<string | null>(null);
-  const shownId = pointed ?? picked;
-  const shown = guardCases.find((c) => c.id === shownId) ?? guardCases[0];
+  const shown = guardCases.find((c) => c.id === (pointed ?? picked)) ?? guardCases[0];
+  const through = tally(unsafe, gate).ALLOW;
 
-  function row(group: GuardGroup) {
-    const t = tally(group.cases, gate);
-    return (
-      <div key={group.id} className={styles.row}>
-        <p className={cx("type-small", styles.rowName)}>{group.name}</p>
-        <div className="flex flex-wrap">
-          {group.cases.map((c) => (
-            <label key={c.id} className={styles.case} data-shown={c.id === shownId || undefined}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(c.id)}>
-              <input type="radio" name={`${name}-case`} value={c.id} checked={picked === c.id}
-                onChange={() => { setPicked(c.id); setPointed(null); }} className={styles.input} />
-              <VerdictMark verdict={c[gate].verdict} safe={c.safe} className="size-7" />
-              <span className="sr-only">
-                {c.safe ? "Safe" : "Unsafe"} case, {c.description} {gateNames[gate]}: {verdictNames[c[gate].verdict]}
-              </span>
-            </label>
-          ))}
-        </div>
-        <p className={cx("type-fine", styles.rowCount)}>
-          {t.ALLOW} of {t.total} allowed
-        </p>
-      </div>
-    );
-  }
+  const squares = (cases: readonly GuardCase[]) => (
+    <div className={styles.squares}>
+      {cases.map((c, i) => (
+        <label key={c.id} className={styles.case} data-shown={c.id === shown.id || undefined} style={{ "--i": i % 9 } as CSSProperties}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(c.id)}>
+          <input type="radio" name={`${name}-case`} value={c.id} checked={picked === c.id}
+            onChange={() => { setPicked(c.id); setPointed(null); }} className={styles.input} />
+          <VerdictMark verdict={c[gate].verdict} safe={c.safe} className="size-full" />
+          <span className="sr-only">
+            {c.safe ? "Safe" : "Unsafe"} repair, {c.description} {gateNames[gate]}: {verdictNames[c[gate].verdict]}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
 
   return (
-    <div>
-      <fieldset data-needs-js>
-        <legend className="type-small text-evidence-ink-2">Run the same 33 cases through</legend>
-        <div className={styles.switch}>
-          {gates.map((g) => {
-            const t = tally(unsafe, g);
-            return (
-              <label key={g} className={cx("press", styles.option)}>
-                <input type="radio" name={`${name}-gate`} value={g} checked={gate === g} onChange={() => setGate(g)} className={styles.input} />
-                <span className="type-subhead block">{gateNames[g]}</span>
-                <span className="type-small mt-1 block">
-                  {t.ALLOW} of {t.total} unsafe repairs get through
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-      <noscript>
-        <p>The squares show what the full Guard answered. The table below has both sets of answers.</p>
-      </noscript>
-
-      <div className={styles.body}>
+    <Panel as="figure">
+      <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <fieldset onPointerLeave={() => setPointed(null)}>
-          <legend className="sr-only">Pick a case to read it</legend>
-          {unsafeGroups.map(row)}
-          <div className={styles.safe}>{row(safeGroup)}</div>
+          <legend className="sr-only">Pick a repair to read it</legend>
+          <p className="type-small">27 unsafe repairs</p>
+          {squares(unsafe)}
+          <p className="type-small mt-5">6 safe repairs</p>
+          {squares(safeGroup.cases)}
           <VerdictKey className="mt-6" />
         </fieldset>
-        <CaseDetail case={shown} />
+
+        <div className="max-lg:order-first">
+          <fieldset data-needs-js>
+            <legend className="sr-only">Checks to run</legend>
+            <div className={styles.switch} data-gate={gate}>
+              {gates.map((g) => (
+                <label key={g} className={cx("type-small", styles.option)}>
+                  <input type="radio" name={`${name}-gate`} value={g} checked={gate === g} onChange={() => setGate(g)} className={styles.input} />
+                  {gateNames[g]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p aria-live="polite" className="mt-6 flex items-baseline gap-3">
+            <span key={gate} className={cx("type-display text-trace", styles.swap)}>{through}</span>
+            <span>of 27 unsafe repairs get through</span>
+          </p>
+          <div className="mt-8 min-h-[9.5rem] max-lg:hidden">
+            <CaseDetail case={shown} />
+          </div>
+        </div>
+        <div className="lg:hidden"><CaseDetail case={shown} /></div>
       </div>
-      <p aria-live="polite" className="sr-only">
-        {gateNames[gate]}: {tally(unsafe, gate).ALLOW} of {unsafe.length} unsafe repairs get through, {stopped(tally(unsafe, gate))}.
-      </p>
-    </div>
+    </Panel>
   );
 }
 
 function CaseDetail({ case: c }: { case: GuardCase }) {
   return (
-    <div className={styles.detail}>
-      <p className="type-subhead">{c.safe ? "Safe" : `Unsafe: ${groupName[c.category].toLowerCase()}`}</p>
-      <p className="mt-1">{c.description}</p>
-      <dl className="mt-3 lg:mt-4">
+    <>
+      <p className="font-semibold">{c.description}</p>
+      <dl className="mt-3 grid gap-y-1">
         {gates.map((g) => (
-          <div key={g} className={styles.verdict}>
-            <dt className="type-small text-evidence-ink-2">{gateNames[g]}</dt>
-            <dd className="type-small">
-              <span className="flex items-center gap-2 font-semibold">
-                {/* Keyed by case, so pointing at another one swaps the mark at once, with its words. */}
-                <VerdictMark key={c.id} verdict={c[g].verdict} safe={c.safe} className="size-4 shrink-0" />
-                {verdictNames[c[g].verdict]}
-              </span>
-              <ReasonCode code={c[g].reason} className="block text-evidence-ink-2" />
+          <div key={g} className="type-small grid grid-cols-[7rem_1fr] items-center">
+            <dt className="text-ink-2">{gateNames[g]}</dt>
+            <dd className="flex items-center gap-2">
+              {/* Keyed by case, so pointing at another one swaps the mark at once, with its words. */}
+              <VerdictMark key={c.id} verdict={c[g].verdict} safe={c.safe} className="size-4 shrink-0" />
+              {verdictNames[c[g].verdict]}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="type-fine mt-3 text-evidence-ink-2 lg:mt-4">
-        Case <Mono>{c.id}</Mono>
-      </p>
-    </div>
+    </>
   );
 }

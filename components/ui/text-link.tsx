@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cx } from "./cx";
 import { isPage } from "./href";
 
-/** plain = ink, for navigation, email and the PDF. evidence = the project's colour, for sources and case studies. */
+/** plain = ink, for navigation, email and the PDF. project = the project's colour, for case studies. */
 export function TextLink({
   href,
   tone = "plain",
@@ -12,12 +12,12 @@ export function TextLink({
   children,
 }: {
   href: string;
-  tone?: "plain" | "evidence";
+  tone?: "plain" | "project";
   download?: boolean;
   className?: string;
   children: ReactNode;
 }) {
-  const classes = cx("text-link", tone === "evidence" ? "text-trace" : "text-ink", className);
+  const classes = cx("text-link", tone === "project" ? "text-trace" : "text-ink", className);
   return isPage(href) ? (
     <Link href={href} className={classes}>
       {children}

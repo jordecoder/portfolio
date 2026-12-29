@@ -25,5 +25,5 @@ const byKind: Record<SourceKind, LucideIcon> = {
 /** Decorative: the words beside it always say what kind of source it is. */
 export function SourceIcon({ kind, className }: { kind: SourceKind; className?: string }) {
   const Icon = byKind[kind];
-  return <Icon aria-hidden="true" size={18} strokeWidth={1.75} className={className} />;
+  return <Icon aria-hidden="true" size={16} strokeWidth={1.75} className={className} />;
 }

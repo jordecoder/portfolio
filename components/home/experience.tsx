@@ -1,50 +1,42 @@
-import { ClaimDisclosure } from "@/components/evidence/claim-disclosure";
-import { fact } from "@/components/resume/entry";
+import { caseStudyFor } from "@/components/resume/proof";
 import { LinkButton } from "@/components/ui/button";
-import { cx } from "@/components/ui/cx";
+import { Row } from "@/components/ui/row";
 import { Section } from "@/components/ui/section";
 import { education, roles } from "@/content/resume";
 import { formatRange } from "@/lib/format";
 
-const line = "grid gap-x-6 gap-y-1 border-t border-rule lg:grid-cols-12 lg:items-baseline";
+/** The line that sums up each role. The résumé has the rest. */
+const line: Record<string, string> = {
+  nvidia: "Built a retrieval assistant that drafts investigation reports from evidence.",
+  lyza: "Taught Python and computational thinking.",
+  azendian: "Designed data models and SQL pipelines for an education analytics platform.",
+};
+
+const entries = [
+  ...roles.map((role) => ({ id: role.id, title: role.title, place: role.org, words: line[role.id], dates: formatRange(role.start, role.end), href: caseStudyFor(role.bullets) })),
+  ...education.map((e) => ({ id: e.award, title: e.award, place: e.school, words: e.note, dates: e.dates, href: undefined })),
+];
 
 export function Experience() {
   return (
     <Section id="experience" title="Experience and education">
       <ul>
-        {roles.map((role) => {
-          const [first] = role.bullets;
-          return (
-            <li key={role.id} className={cx(line, "pt-6 pb-3 lg:py-3")}>
-              <div className="lg:col-span-4 lg:col-start-3 lg:row-start-1">
-                <h3 className="type-subhead">{role.title}</h3>
-                <p className="mt-1">{role.org}</p>
+        {entries.map((e) => (
+          <li key={e.id} data-reveal="words" data-hue={e.href?.replace("/work/", "")}>
+            <Row href={e.href} className="grid gap-x-8 gap-y-1 lg:grid-cols-12 lg:items-baseline">
+              <div className="lg:col-span-5">
+                <h3 className="type-subhead">{e.title}</h3>
+                <p className="mt-0.5 text-trace">{e.place}</p>
               </div>
-              <p className={cx(fact, "lg:col-span-2 lg:col-start-1 lg:row-start-1")}>{formatRange(role.start, role.end)}</p>
-              {first ? (
-                <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1">
-                  {first.claim ? <ClaimDisclosure claimId={first.claim} label={first.text} showWork={false} /> : <p>{first.text}</p>}
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-        {education.map((entry) => (
-          <li key={entry.award} className={cx(line, "py-6")}>
-            <div className="lg:col-span-4 lg:col-start-3 lg:row-start-1">
-              <h3 className="type-subhead">{entry.award}</h3>
-            </div>
-            <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:pl-7">
-              <p>{entry.school}</p>
-              {entry.note ? <p className="text-ink-2">{entry.note}</p> : null}
-            </div>
-            <p className={cx(fact, "lg:col-span-2 lg:col-start-1 lg:row-start-1")}>{entry.dates}</p>
+              <p className="text-ink-2 lg:col-span-5">{e.words}</p>
+              <p className="type-small text-ink-2 lg:col-span-2 lg:text-right">{e.dates}</p>
+            </Row>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap gap-3 border-t border-rule pt-8">
-        <LinkButton href="/resume" look="solid">Open the full résumé</LinkButton>
-        <LinkButton href="/jordan-goh-resume.pdf" look="line" download>Download the PDF</LinkButton>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <LinkButton href="/resume">Full résumé</LinkButton>
+        <LinkButton href="/jordan-goh-resume.pdf" look="soft" download>Download PDF</LinkButton>
       </div>
     </Section>
   );

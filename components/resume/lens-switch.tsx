@@ -7,8 +7,8 @@ import { lensHref } from "./lens";
 export function LensSwitch({ lens }: { lens: Lens }) {
   return (
     <nav aria-labelledby="lens-label" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p id="lens-label" className="type-small font-medium">Reader lens</p>
-      <ul className="flex max-w-full rounded-[6px] border border-control">
+      <p id="lens-label" className="type-small font-medium">Show first</p>
+      <ul className="flex max-w-full rounded-full bg-tint p-1">
         {lenses.map((entry) => {
           const current = entry.id === lens;
           return (
@@ -20,8 +20,8 @@ export function LensSwitch({ lens }: { lens: Lens }) {
                 prefetch
                 aria-current={current ? "true" : undefined}
                 className={cx(
-                  "press type-small inline-flex min-h-11 items-center rounded-[5px] px-2 text-center font-medium max-sm:[font-stretch:84%] sm:px-4",
-                  current ? "bg-ink text-page" : "text-ink underline-offset-4 hover:underline",
+                  "press type-small inline-flex min-h-11 items-center rounded-full px-3 text-center font-medium max-sm:[font-stretch:84%] sm:px-4",
+                  current ? "bg-page text-ink" : "text-trace fine-hover:text-ink",
                 )}
               >
                 {entry.label}

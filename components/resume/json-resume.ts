@@ -18,8 +18,7 @@ function monthsIn(text: string): string[] {
 const endDate = (end: string) => (end === "present" ? undefined : end);
 
 /**
- * JSON Resume allows extra fields. This one keeps each line's evidence and limit beside it,
- * in the same order as `highlights`.
+ * JSON Resume allows extra fields. This one keeps each line's sources beside it, in the same order as `highlights`.
  */
 function evidence(bullets: readonly Bullet[]) {
   return bullets.map((bullet) => {
@@ -31,7 +30,6 @@ function evidence(bullets: readonly Bullet[]) {
       highlight: bullet.text,
       publicLink: true,
       sources: open.map(({ title, url, ref, date }) => ({ title, url, ref, date })),
-      limit: claim.limit,
     };
   });
 }

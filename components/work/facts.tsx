@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
+import { cx } from "@/components/ui/cx";
 import { roles } from "@/content/resume";
 import type { Work } from "@/content/work";
-import { cx } from "@/components/ui/cx";
 
 /** Lets a line break only between the parts, so "source-to-target" and "OpenQuake Engine" stay whole. */
 function keepWords(text: string, between = " "): ReactNode {
@@ -14,27 +14,23 @@ function keepWords(text: string, between = " "): ReactNode {
   ));
 }
 
-/** Who did what. "My part" always comes first and is always the strongest line. */
-export function Facts({ work, stack = false, className, children }: { work: Work; stack?: boolean; className?: string; children?: ReactNode }) {
-  const rest: [string, ReactNode][] = [
+/** Who did what. "My part" always comes first. */
+export function Facts({ work, className }: { work: Work; className?: string }) {
+  const facts: [string, ReactNode][] = [
+    ["My part", keepWords(work.mine)],
     // An employer isn't a team, so work done in a job says where instead.
     [roles.some((role) => role.org === work.team) ? "Where" : "Team", keepWords(work.team)],
     ["Dates", work.dates],
+    ["Built with", keepWords(work.stack.join(", "), ", ")],
   ];
-  if (stack) rest.push(["Built with", keepWords(work.stack.join(", "), ", ")]);
   return (
-    <dl className={cx("grid content-start gap-x-6 gap-y-4", !stack && "grid-cols-2", className)}>
-      <div className={stack ? undefined : "col-span-2"}>
-        <dt className="type-small text-ink-2">My part</dt>
-        <dd className="font-semibold text-balance">{keepWords(work.mine)}</dd>
-      </div>
-      {rest.map(([term, words]) => (
+    <dl className={cx("grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-[4fr_3fr_2fr_4fr]", className)}>
+      {facts.map(([term, words]) => (
         <div key={term}>
-          <dt className="type-small text-ink-2">{term}</dt>
-          <dd className={term === "Built with" ? undefined : "text-balance"}>{words}</dd>
+          <dt className="type-small text-trace">{term}</dt>
+          <dd className="mt-1 text-pretty">{words}</dd>
         </div>
       ))}
-      {children}
     </dl>
   );
 }

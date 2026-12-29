@@ -22,13 +22,3 @@ export function caseStudyFor(bullets: readonly Bullet[]): string | undefined {
   }
   return undefined;
 }
-
-/** Every claim the résumé makes, once each, in the order it is written. */
-export function resumeClaims() {
-  const ids = [...roles, ...projects].flatMap((entry) => entry.bullets.flatMap((b) => (b.claim ? [b.claim] : [])));
-  const all = [...new Set(ids)].map((id) => claimById[id]).filter((claim) => claim !== undefined);
-  return {
-    open: all.filter((claim) => claim.sources.some(isPublic)),
-    unlinked: all.filter((claim) => !claim.sources.some(isPublic)),
-  };
-}

@@ -1,93 +1,77 @@
-import type { CSSProperties } from "react";
-import { claimById } from "@/content/claims";
-import { SourceLink } from "@/components/evidence/source-link";
+"use client";
+
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { cx } from "@/components/ui/cx";
 import { Panel } from "@/components/ui/panel";
 import { formatDate } from "@/lib/format";
-import { allWeeks, bySource, companies, firstDay, firstWeek, lastDay, laterWeeks, peakIndex, thousands, total } from "./weekly-data";
-import { DataTable, NotShown } from "./data-table";
-import { WeeklyPlot } from "./weekly-plot";
-import styles from "./weekly-listings.module.css";
+import { bySource, firstWeek, laterWeeks as weeks, peakIndex, thousands } from "./weekly-data";
+import styles from "./weekly.module.css";
 
-const limit = claimById["internsearch-volume"].limit;
+const last = weeks.length - 1;
+const most = weeks[peakIndex].count;
 
-export function WeeklyListings({ size = "full" }: { size?: "compact" | "full" }) {
+/**
+ * One bar per week. A native range input lies over the bars, so a mouse, a thumb
+ * and the arrow keys all read a week the same way.
+ */
+export function WeeklyListings() {
+  const [at, setAt] = useState(peakIndex);
+  const week = weeks[at];
+
+  function follow(e: PointerEvent<HTMLInputElement>) {
+    if (e.pointerType !== "mouse") return;
+    const box = e.currentTarget.getBoundingClientRect();
+    setAt(Math.max(0, Math.min(last, Math.floor(((e.clientX - box.left) / box.width) * weeks.length))));
+  }
+
   return (
     <Panel as="figure">
-      <p className="type-subhead">
-        {thousands(total)} different listings from {companies} companies
-      </p>
-      <p className="type-small mt-1 text-evidence-ink-2">
-        Each square is one listing, placed in the week it first appeared.{" "}
-        <span data-needs-js>Point at a week, or tap it, to read it.</span>
-      </p>
-      <div className={cx(styles.chart, "mt-8")} style={{ "--max": laterWeeks[peakIndex].count } as CSSProperties}>
-        <div className={styles.firstWeek}>
-          <p className={styles.reading}>
-            <span className="type-title block">{thousands(firstWeek.count)}</span>
-            <span className="type-small block text-evidence-ink-2">
-              on the first day, {formatDate(firstDay)}, when the pipeline loaded what was already open
-            </span>
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div>
+          <p className="flex items-baseline gap-3">
+            <span className="type-title min-w-[3ch] text-trace tabular-nums">{week.count}</span>
+            <span>new listings in the week of {formatDate(week.start)}</span>
           </p>
-          <span className={styles.stack} style={{ "--n": firstWeek.count } as CSSProperties} />
-          <p aria-hidden="true" className={cx("type-fine", styles.firstLabel)}>{formatDate(firstDay, "short").slice(0, -5)}</p>
-        </div>
-        <WeeklyPlot weeks={laterWeeks} />
-      </div>
-      {size === "full" && <Sources />}
-      {size === "full" && <WeekTable />}
-      <figcaption className="mt-6 grid gap-x-6 gap-y-4 lg:grid-cols-2">
-        <p className="type-small max-w-[60ch] text-evidence-ink-2">
-          <span className="block font-semibold text-ink">How to read it</span>
-          Every square is the same size, so the first week is a wide block and not a tall column. The first and last weeks
-          are partial: the record runs from {formatDate(firstDay)} to {formatDate(lastDay)}.
-        </p>
-        <NotShown>{limit}</NotShown>
-        {size === "full" && <SourceLink id="intern-history" showDetail />}
-      </figcaption>
-    </Panel>
-  );
-}
-
-function Sources() {
-  const most = bySource[0].count;
-  return (
-    <div className="mt-12">
-      <h3 className="type-subhead">Listings by source</h3>
-      <dl className="mt-4 grid max-w-[44rem] gap-y-2">
-        {bySource.map((s) => (
-          <div key={s.name} className="type-small grid grid-cols-[8.5rem_1fr] items-center">
-            <dt>{s.name}</dt>
-            <dd className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-2 rounded-r-[2px] bg-trace" style={{ width: `calc((100% - 3.5rem) * ${s.count / most})` }} />
-              {thousands(s.count)}
-            </dd>
+          <div className={styles.plot}>
+            {weeks.map((w, i) => (
+              <span key={w.start} className={styles.bar} data-on={i === at || undefined} style={{ "--h": w.count / most } as CSSProperties} />
+            ))}
+            <input
+              data-needs-js
+              type="range"
+              min={0}
+              max={last}
+              value={at}
+              onChange={(e) => setAt(Number(e.target.value))}
+              onPointerMove={follow}
+              aria-label="Week"
+              aria-valuetext={`Week of ${formatDate(week.start)}: ${week.count} new listings`}
+              className={styles.range}
+            />
           </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-function WeekTable() {
-  return (
-    <DataTable summary="Read every week as a table">
-      <table className="type-small w-full max-w-md text-left tabular-nums">
-        <thead>
-          <tr className="border-b border-ink">
-            <th scope="col" className="py-1.5 font-semibold">Week starting</th>
-            <th scope="col" className="py-1.5 text-right font-semibold">New listings</th>
-          </tr>
-        </thead>
-        <tbody>
-          {allWeeks.map((w) => (
-            <tr key={w.start} className="border-b border-evidence-ink-2/30">
-              <th scope="row" className="py-1.5 font-normal">{formatDate(w.start)}</th>
-              <td className="py-1.5 text-right">{thousands(w.count)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </DataTable>
+          <div aria-hidden="true" className={cx("type-fine", styles.months)}>
+            {weeks.map((w, i) => {
+              const starts = i > 0 && w.start.slice(5, 7) !== weeks[i - 1].start.slice(5, 7);
+              return <span key={w.start}>{starts && formatDate(w.start.slice(0, 7), "short").slice(0, 3)}</span>;
+            })}
+          </div>
+          <p className="type-small mt-4 text-ink-2">The first import on 28 June added another {thousands(firstWeek.count)}.</p>
+        </div>
+        <div>
+          <h3 className="type-subhead">Where they come from</h3>
+          <dl className="mt-5 grid gap-y-3">
+            {bySource.map((s) => (
+              <div key={s.name} className="type-small">
+                <div className="flex justify-between gap-4">
+                  <dt>{s.name}</dt>
+                  <dd className="tabular-nums">{thousands(s.count)}</dd>
+                </div>
+                <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-tone-2" style={{ width: `${(s.count / bySource[0].count) * 100}%` }} />
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </Panel>
   );
 }

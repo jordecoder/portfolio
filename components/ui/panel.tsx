@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
-/** A tinted panel means evidence. It takes the colour of the project around it. Never nest one in another. */
+/** A tinted panel holds something to look at or use. It takes the colour of the project around it. Never nest one in another. */
 export function Panel({
   as: Tag = "div",
   className,
@@ -11,5 +11,5 @@ export function Panel({
   className?: string;
   children: ReactNode;
 }) {
-  return <Tag className={cx("rounded-[4px] bg-evidence p-5 text-ink md:p-6", className)}>{children}</Tag>;
+  return <Tag className={cx("rounded-[18px] bg-tint p-5 [--chip:var(--tint-2)] text-ink md:p-8", className)}>{children}</Tag>;
 }

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ReorderItem } from "@/components/motion/reorder";
-import { Bullets, Entry, fact, railCell, row } from "@/components/resume/entry";
-import { EvidenceSheet } from "@/components/resume/evidence-sheet";
+import { Bullets, Entry, railCell, row } from "@/components/resume/entry";
 import { lensLabel, lensPdf, orderProjects, orderSkills, readLens, rolesInOrder, sectionOrder } from "@/components/resume/lens";
 import { LensSwitch } from "@/components/resume/lens-switch";
 import { PrintButton } from "@/components/resume/print-button";
@@ -25,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     // The title changes with the lens, so the change is announced and a shared link says what it is.
     title: lens === "data" ? "Résumé" : `Résumé, ${lensLabel(lens)}`,
-    description: `Résumé of ${profile.name}. Each line opens the evidence behind it.`,
+    description: `Résumé of ${profile.name}. Experience, projects and skills.`,
     alternates: { canonical: "/resume" },
   };
 }
@@ -38,8 +37,8 @@ const contacts = [
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section data-part="section" aria-labelledby={`${id}-title`} className="border-t border-rule pt-6">
-      <h2 id={`${id}-title`} className="type-subhead">{title}</h2>
+    <section data-part="section" aria-labelledby={`${id}-title`} >
+      <h2 id={`${id}-title`} className="type-heading">{title}</h2>
       <div data-part="rows" className="mt-6 grid gap-8">{children}</div>
     </section>
   );
@@ -75,7 +74,7 @@ export default async function ResumePage({ searchParams }: Props) {
   const lens = readLens((await searchParams).lens);
   return (
     <div data-resume={lens}>
-      <PageHeader title={profile.name}>
+      <PageHeader title={profile.name} lead={<p data-print="hide">{profile.role}</p>}>
         <ul data-part="contact" className="type-small flex flex-wrap items-center gap-x-6">
           <li>{profile.location}</li>
           {contacts.map(([href, text]) => (
@@ -90,14 +89,9 @@ export default async function ResumePage({ searchParams }: Props) {
       </PageHeader>
       <Container className="pb-16 md:pb-24">
         <div data-print="hide" className="mb-12 flex flex-wrap items-start justify-between gap-6">
-          <div>
-            <LensSwitch lens={lens} />
-            <p className={cx(fact, "mt-3")}>
-              The same facts in a different order. Lines further from the lens are grey. None are left out.
-            </p>
-          </div>
+          <LensSwitch lens={lens} />
           <div className="flex flex-wrap gap-3">
-            <LinkButton href={lensPdf(lens)} download>Download the PDF</LinkButton>
+            <LinkButton href={lensPdf(lens)} download>Download PDF</LinkButton>
             <PrintButton />
           </div>
         </div>
@@ -115,14 +109,13 @@ export default async function ResumePage({ searchParams }: Props) {
           <Part id="skills" title="Skills">
             <dl data-part="skills" className="grid gap-3">
               {orderSkills(lens).map((group) => (
-                <ReorderItem key={group.group} id={group.group} as="div" className={cx(row, !group.lens.includes(lens) && "text-ink-2")}>
-                  <dt className={cx(railCell, "type-small [font-stretch:88%]")}>{group.group}</dt>
+                <ReorderItem key={group.group} id={group.group} as="div" className={row}>
+                  <dt className={cx(railCell, "type-small text-trace")}>{group.group}</dt>
                   <dd className="leading-normal lg:col-span-9 lg:col-start-4">{group.items.join(", ")}</dd>
                 </ReorderItem>
               ))}
             </dl>
           </Part>
-          <EvidenceSheet />
         </div>
       </Container>
     </div>

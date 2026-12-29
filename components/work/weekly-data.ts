@@ -7,7 +7,6 @@ const weeks: readonly Week[] = Object.entries(data.perWeek).map(([start, count])
 /** The first week is one day long and holds everything that was already open, so it is drawn apart from the rest. */
 export const firstWeek = weeks[0];
 export const laterWeeks = weeks.slice(1);
-export const allWeeks = weeks;
 export const total = data.uniqueListings;
 export const companies = data.companies;
 export const firstDay = data.firstSnapshot.slice(0, 10);

@@ -38,12 +38,12 @@ function speaksTo(bullet: Bullet, lens: Lens): boolean {
   return bullet.lens.includes(lens);
 }
 
-export type Line = { id: string; bullet: Bullet; strong: boolean };
+export type Line = { id: string; bullet: Bullet };
 
 /** Lines for this reader first, each group in its written order. Every line stays, with the same id in every lens. */
 export function orderLines(owner: string, bullets: readonly Bullet[], lens: Lens): Line[] {
-  const lines = bullets.map((bullet, place) => ({ id: `${owner}-${place}`, bullet, strong: speaksTo(bullet, lens) }));
-  return [...lines.filter((line) => line.strong), ...lines.filter((line) => !line.strong)];
+  const lines = bullets.map((bullet, place) => ({ id: `${owner}-${place}`, bullet }));
+  return [...lines.filter((line) => speaksTo(line.bullet, lens)), ...lines.filter((line) => !speaksTo(line.bullet, lens))];
 }
 
 function projectRank(project: Project, lens: Lens): number {

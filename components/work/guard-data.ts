@@ -52,9 +52,3 @@ export function tally(cases: readonly GuardCase[], gate: Gate): Tally {
   const count = (v: Verdict) => cases.filter((c) => c[gate].verdict === v).length;
   return { total: cases.length, ALLOW: count("ALLOW"), REJECT: count("REJECT"), ESCALATE: count("ESCALATE") };
 }
-
-/** "18 rejected and 9 escalated". The two are different outcomes, so they are never added together. */
-export function stopped(t: Tally): string {
-  const words = [t.REJECT > 0 && `${t.REJECT} rejected`, t.ESCALATE > 0 && `${t.ESCALATE} escalated to a person`];
-  return words.filter(Boolean).join(" and ");
-}

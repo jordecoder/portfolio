@@ -1,47 +1,16 @@
-.mark {
-  display: block;
-  color: var(--trace);
-}
-.box {
-  fill: none;
-  stroke: color-mix(in oklab, currentColor 60%, var(--evidence));
-  stroke-width: 1.5;
-}
-.allow,
-.reject,
-.escalate {
-  opacity: 0;
-  transition: opacity var(--dur-fast) ease;
-}
-.allow {
-  fill: var(--bad);
-}
-.mark[data-safe] .allow {
-  fill: var(--good);
-}
-.escalate {
-  fill: currentColor;
-}
-.reject {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
+.mark { display: block; color: var(--trace); }
+.box { fill: var(--tone-1); }
+.allow, .reject, .escalate { opacity: 0; transition: opacity var(--dur-panel) ease; }
+.allow { fill: var(--bad); }
+.mark[data-safe] .allow { fill: var(--good); }
+.escalate { fill: currentColor; }
+.reject { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .mark[data-verdict="ALLOW"] .allow,
 .mark[data-verdict="REJECT"] .reject,
-.mark[data-verdict="ESCALATE"] .escalate {
-  opacity: 1;
-}
+.mark[data-verdict="ESCALATE"] .escalate { opacity: 1; }
 
 @media (forced-colors: active) {
-  .mark {
-    color: CanvasText;
-  }
-  .box {
-    stroke: CanvasText;
-  }
-  .mark .allow {
-    fill: CanvasText;
-  }
+  .mark { color: CanvasText; }
+  .box { fill: Canvas; stroke: CanvasText; }
+  .mark .allow { fill: CanvasText; }
 }

@@ -1,26 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Tokens. Components use these names only, never raw hex.
- * White carries claims, a tinted panel carries evidence, and each project has a colour of its own.
+ * Tokens. Components use these names only, never raw colours.
+ * Every project colour shares one lightness and one low chroma, and only the hue changes,
+ * so six colours sit together and none of them shouts.
  */
 :root {
   color-scheme: light;
-  --page: #ffffff;
-  --ink: #23262b;
-  --ink-2: #565c65;
-  --rule: #dcdedf;
-  --control: #7a8088;
-  --evidence: #ece6da;
-  --evidence-ink-2: #5c564b;
-  --trace: #1f4fd8;
-  --trace-soft: #e6ecfb;
+  --page: #fbfbfc;
+  --ink: #24262b;
+  --ink-2: #5a5e66;
+  --rule: #e4e5e8;
+  --control: #82868e;
+  --scrim: rgb(28 31 38 / 0.4);
   --on-trace: #ffffff;
-  --absent: #8a5a00;
-  --bad: light-dark(#d22d12, #ff7a5c);
-  --good: light-dark(#0b8a62, #4fd1a5);
-  --solid: #2456e6;
-  --scrim: rgb(35 38 43 / 0.45);
 
   /* Emil Kowalski's curves, from the emil-design-eng skill. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -29,88 +22,71 @@
   --dur-press: 140ms;
   --dur-fast: 180ms;
   --dur-panel: 260ms;
-  --dur-draw: 700ms;
+  --dur-reveal: 600ms;
+  --dur-morph: 420ms;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #212429;
-    --ink: #ece8df;
-    --ink-2: #aeb2b8;
-    --rule: #3b4047;
-    --control: #7d848d;
-    --evidence: #2f3238;
-    --evidence-ink-2: #b9b3a6;
-    --trace: #9db8ff;
-    --trace-soft: #2b3550;
-    --on-trace: #1a1d21;
-    --absent: #e2b765;
+    --page: #1b1d21;
+    --ink: #eceae6;
+    --ink-2: #aaaeb6;
+    --rule: #30333a;
+    --control: #7b808a;
     --scrim: rgb(0 0 0 / 0.55);
+    --on-trace: #1b1d21;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #212429;
-  --ink: #ece8df;
-  --ink-2: #aeb2b8;
-  --rule: #3b4047;
-  --control: #7d848d;
-  --evidence: #2f3238;
-  --evidence-ink-2: #b9b3a6;
-  --trace: #9db8ff;
-  --trace-soft: #2b3550;
-  --on-trace: #1a1d21;
-  --absent: #e2b765;
+  --page: #1b1d21;
+  --ink: #eceae6;
+  --ink-2: #aaaeb6;
+  --rule: #30333a;
+  --control: #7b808a;
   --scrim: rgb(0 0 0 / 0.55);
+  --on-trace: #1b1d21;
 }
 
-/*
- * One colour per project, like the lines on a transit map. Set data-hue to a project's slug and
- * everything inside takes its colour: links, lines, evidence panels and charts.
- */
-[data-hue] {
-  --evidence-ink-2: light-dark(#50555d, #bfc2c7);
+/* Set data-hue to a project's slug and everything inside takes its colour. */
+:root, [data-hue] { --hue: 258; }
+[data-hue="sentinel"] { --hue: 258; }
+[data-hue="openquake"] { --hue: 38; }
+[data-hue="internsearch"] { --hue: 160; }
+[data-hue="robot"] { --hue: 82; }
+[data-hue="agentic-rag"] { --hue: 308; }
+[data-hue="analytics-platform"] { --hue: 212; }
+
+:root, [data-hue] {
+  /* Text and links in the project's colour. */
+  --trace: light-dark(oklch(0.45 0.075 var(--hue)), oklch(0.83 0.055 var(--hue)));
+  /* From the panel behind a picture up to its strongest shape. */
+  --tint: light-dark(oklch(0.957 0.014 var(--hue)), oklch(0.268 0.018 var(--hue)));
+  --tint-2: light-dark(oklch(0.932 0.022 var(--hue)), oklch(0.305 0.024 var(--hue)));
+  --tone-1: light-dark(oklch(0.885 0.034 var(--hue)), oklch(0.365 0.032 var(--hue)));
+  --tone-2: light-dark(oklch(0.775 0.058 var(--hue)), oklch(0.51 0.048 var(--hue)));
+  --tone-3: light-dark(oklch(0.6 0.078 var(--hue)), oklch(0.69 0.068 var(--hue)));
+  --bad: light-dark(oklch(0.64 0.115 28), oklch(0.68 0.11 28));
+  --good: light-dark(oklch(0.62 0.075 160), oklch(0.72 0.075 160));
 }
-[data-hue="openquake"] {
-  --trace: light-dark(#c2330f, #ff9e80);
-  --evidence: light-dark(#ffe7dd, #43291f);
-  --solid: #c5340f;
-}
-[data-hue="sentinel"] {
-  --trace: light-dark(#1f4fd8, #a3bcff);
-  --evidence: light-dark(#e3ebff, #28324f);
-  --solid: #2456e6;
-}
-[data-hue="internsearch"] {
-  --trace: light-dark(#08704f, #6fdcb3);
-  --evidence: light-dark(#d9f4e7, #1d3c33);
-  --solid: #087a56;
-}
-[data-hue="robot"] {
-  --trace: light-dark(#b01e6b, #ff9fcd);
-  --evidence: light-dark(#ffe4f1, #43263a);
-  --solid: #c0246f;
-}
-[data-hue="agentic-rag"] {
-  --trace: light-dark(#6a37c8, #c6acff);
-  --evidence: light-dark(#eee6ff, #352b52);
-  --solid: #7440d6;
-}
-[data-hue="analytics-platform"] {
-  --trace: light-dark(#07688c, #7ccff0);
-  --evidence: light-dark(#daf1fb, #1c3845);
-  --solid: #0a7096;
-}
-/* A filled block of the project's colour. Everything on it turns white. */
+
+/* The one dark surface, at the foot of every page. */
 [data-solid] {
-  --ink: #ffffff;
-  --ink-2: rgb(255 255 255 / 0.9);
-  --evidence-ink-2: rgb(255 255 255 / 0.9);
-  --trace: #ffffff;
-  --rule: rgb(255 255 255 / 0.35);
-  --control: rgb(255 255 255 / 0.75);
-  background: var(--solid);
-  color: #ffffff;
+  --page: light-dark(oklch(0.29 0.026 258), oklch(0.235 0.016 258));
+  --ink: #f1f1ef;
+  --ink-2: oklch(0.82 0.014 258);
+  --rule: oklch(1 0 0 / 0.16);
+  --control: oklch(0.7 0.02 258);
+  --trace: #f1f1ef;
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* Lets a number in a picture count as part of an animation. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
 }
 
 @theme inline {
@@ -120,12 +96,13 @@
   --color-ink-2: var(--ink-2);
   --color-rule: var(--rule);
   --color-control: var(--control);
-  --color-evidence: var(--evidence);
-  --color-evidence-ink-2: var(--evidence-ink-2);
+  --color-tint: var(--tint);
+  --color-tint-2: var(--tint-2);
+  --color-tone-1: var(--tone-1);
+  --color-tone-2: var(--tone-2);
+  --color-tone-3: var(--tone-3);
   --color-trace: var(--trace);
-  --color-trace-soft: var(--trace-soft);
   --color-on-trace: var(--on-trace);
-  --color-absent: var(--absent);
   --color-scrim: var(--scrim);
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -212,7 +189,11 @@
 
 /* Press feedback for anything that behaves like a button. */
 @utility press {
-  transition: scale var(--dur-press) var(--ease-out);
+  transition:
+    scale var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
   &:active:not(:disabled) { scale: 0.97; }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -220,24 +201,97 @@
   }
 }
 
-/* Always underlined. The line thickens on hover instead of changing colour. */
+/* A soft underline that takes the text's full colour on hover. */
 @utility text-link {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  transition: text-decoration-color var(--dur-fast) ease;
   @media (hover: hover) {
-    &:hover { text-decoration-thickness: 2px; }
+    &:hover { text-decoration-color: currentColor; }
+  }
+}
+
+/* A row or panel that is one big link. It gives a little less than a button does, because it is larger. */
+@utility press-soft {
+  transition: scale var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease;
+  &:active { scale: 0.99; }
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--dur-fast) ease;
+    &:active { scale: none; }
   }
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; }
   h1, h2, h3 { text-wrap: balance; line-height: 1.1; }
   p { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--trace); outline-offset: 3px; }
   ::selection { background: var(--trace); color: var(--on-trace); }
   a, button, summary, [role="button"] { cursor: pointer; }
+}
+
+/*
+ * Arriving on scroll. The script in components/motion/reveal.tsx sets data-hidden on what is still below
+ * the screen, and takes it off when it comes in. Without the script, nothing is ever hidden.
+ */
+[data-reveal] {
+  transition:
+    opacity var(--dur-reveal) var(--ease-out) var(--wait, 0ms),
+    translate var(--dur-reveal) var(--ease-out) var(--wait, 0ms);
+}
+[data-reveal][data-hidden] { opacity: 0; translate: 0 20px; transition: none; }
+/* A picture leads. The words beside it travel less and follow. */
+[data-reveal="words"] { --wait: 70ms; }
+[data-reveal="words"][data-hidden] { translate: 0 10px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { --wait: 0ms; transition: opacity var(--dur-panel) ease; }
+  [data-reveal][data-hidden] { translate: none; }
+}
+
+/* The introduction, once per visit to the page. The gaps shrink, so it reads as one wave. */
+@keyframes rise { from { opacity: 0; translate: 0 var(--from, 14px); } }
+@keyframes fade { from { opacity: 0; } }
+@utility rise {
+  animation: rise var(--dur-reveal) var(--ease-out) var(--wait, 0ms) backwards;
+  @media (prefers-reduced-motion: reduce) { animation: fade var(--dur-panel) ease backwards; }
+}
+
+/* New content taking the place of old: an answer to a question. */
+.swap-in { animation: rise var(--dur-panel) var(--ease-out); --from: 8px; }
+@media (prefers-reduced-motion: reduce) { .swap-in { animation-name: fade; } }
+
+/* Opening a project: its picture travels from the list to the top of its page. */
+::view-transition-group(.morph) { animation-duration: var(--dur-morph); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; object-fit: cover; }
+::view-transition-old(root) { animation: 160ms ease both vanish; }
+::view-transition-new(root) { animation: 280ms var(--ease-out) 60ms both fade; }
+::view-transition-group(site-header) { z-index: 10; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+@keyframes vanish { to { opacity: 0; } }
+
+/* Changing theme: the new one opens in a circle from the button. */
+[data-wipe] [data-shell] { view-transition-name: none !important; }
+[data-wipe]::view-transition-old(root) { animation: none; }
+[data-wipe]::view-transition-new(root) { animation: wipe 480ms var(--ease-in-out) both; }
+@keyframes wipe {
+  from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); }
+  to { clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation-duration: 1ms !important; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--dur-fast) !important; }
+}
+
+/* The header has no edge at the top of a page and gains one as the page moves under it. */
+[data-shell="header"] { view-transition-name: site-header; border-bottom: 1px solid var(--rule); }
+@supports (animation-timeline: scroll()) {
+  [data-shell="header"] { animation: edge linear both; animation-timeline: scroll(root); animation-range: 0 48px; }
+  @keyframes edge { from { border-color: transparent; } }
 }
 
 /* Set by the theme toggle for one frame, so every colour changes at once. */
@@ -253,17 +307,13 @@
   :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
     color-scheme: light;
     --page: #ffffff;
-    --ink: #23262b;
-    --ink-2: #565c65;
-    --rule: #dcdedf;
-    --control: #7a8088;
-    --evidence: #ece6da;
-    --evidence-ink-2: #5c564b;
-    --trace: #1f4fd8;
-    --trace-soft: #e6ecfb;
+    --ink: #24262b;
+    --ink-2: #5a5e66;
+    --rule: #e4e5e8;
+    --control: #82868e;
     --on-trace: #ffffff;
-    --absent: #8a5a00;
   }
-  [data-hue] { --trace: #23262b; --evidence: #ffffff; --evidence-ink-2: #565c65; }
+  [data-hue] { --trace: #24262b; }
   [data-shell] { display: none !important; }
+  [data-reveal][data-hidden] { opacity: 1; translate: none; }
 }

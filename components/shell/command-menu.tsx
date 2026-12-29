@@ -9,14 +9,14 @@ import { searchClaims } from "@/lib/search";
 import { cx } from "@/components/ui/cx";
 
 export type MenuProject = { slug: string; title: string; summary: string; stack: readonly string[] };
-type Item = { key: string; href: string; label: string; note?: string; absent?: boolean };
+type Item = { key: string; href: string; label: string; note?: string };
 type Group = { name: string; items: Item[] };
 
 const pages: (Item & { words: string })[] = [
   { key: "home", href: "/", label: "Home", words: "start claims" },
   { key: "work", href: "/#work", label: "Selected work", words: "projects case studies" },
-  { key: "ask", href: "/#ask", label: "Ask the evidence", words: "question search" },
-  { key: "repositories", href: "/#repositories", label: "Repositories and open source", words: "github code repos" },
+  { key: "ask", href: "/work/agentic-rag#ask", label: "Ask about my work", words: "question search evidence" },
+  { key: "repositories", href: "/#repositories", label: "Repositories", words: "github code repos open source" },
   { key: "experience", href: "/#experience", label: "Experience and education", words: "jobs roles internships degree school" },
   { key: "resume", href: "/resume", label: "Résumé", words: "cv pdf print skills" },
   { key: "fit", href: "/fit", label: "Job fit", words: "job description requirements match" },
@@ -52,11 +52,8 @@ function find(query: string, projects: readonly MenuProject[]): Group[] {
         .map((p) => ({ key: p.slug, href: `/work/${p.slug}`, label: p.title })),
     },
     {
-      name: "Claims",
-      items: found.map((c) => {
-        const absent = !c.sources.some((id) => sourceById[id].url);
-        return { key: c.id, href: claimHref(c), label: c.short, note: absent ? "No public link" : c.work && titles.get(c.work), absent };
-      }),
+      name: "Results",
+      items: found.map((c) => ({ key: c.id, href: claimHref(c), label: c.short, note: c.work && titles.get(c.work) })),
     },
   ].filter((group) => group.items.length > 0);
 }
@@ -96,11 +93,11 @@ export function CommandMenu({ projects }: { projects: readonly MenuProject[] }) 
         data-needs-js
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="press type-small inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[6px] text-ink-2 hover:text-ink md:ml-2 md:px-3"
+        className="press type-small inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-ink-2 fine-hover:bg-tint fine-hover:text-ink md:ml-2 md:px-3"
       >
         <Search aria-hidden="true" size={18} strokeWidth={1.75} />
         <span className="max-md:sr-only">Search</span>
-        <kbd aria-hidden="true" className="type-fine min-w-12 rounded-[4px] border border-rule px-1.5 text-center font-sans max-lg:hidden">
+        <kbd aria-hidden="true" className="type-fine min-w-12 rounded-[6px] bg-tint-2 px-1.5 text-center font-sans max-lg:hidden">
           {keys}
         </kbd>
       </button>
@@ -111,7 +108,7 @@ export function CommandMenu({ projects }: { projects: readonly MenuProject[] }) 
         // The event arrives late, so a quick reopen can beat it. Ask the dialog instead of assuming.
         onClose={(event) => setOpen(event.currentTarget.open)}
         onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-page p-0 text-ink backdrop:bg-scrim sm:mx-auto sm:mt-[12vh] sm:h-fit sm:max-w-[40rem] sm:rounded-[6px] sm:border sm:border-rule sm:shadow-2xl"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-page p-0 text-ink backdrop:bg-scrim sm:mx-auto sm:mt-[12vh] sm:h-fit sm:max-w-[40rem] sm:rounded-[18px] sm:border sm:border-rule sm:shadow-2xl"
       >
         {open ? <Finder key={visit} projects={projects} onDone={() => dialog.current?.close()} /> : null}
       </dialog>
@@ -152,13 +149,13 @@ function Finder({ projects, onDone }: { projects: readonly MenuProject[]; onDone
   let index = -1;
   return (
     <div className="flex h-full flex-col sm:max-h-[min(34rem,72vh)]" onKeyDown={onTab}>
-      <div className="flex items-center gap-3 border-b border-control pr-2 pl-5">
+      <div className="flex items-center gap-3 border-b border-rule pr-2 pl-5">
         <Search aria-hidden="true" size={18} strokeWidth={1.75} className="shrink-0 text-ink-2" />
         <input
           autoFocus
           type="text"
           role="combobox"
-          aria-label="Search pages, projects and claims"
+          aria-label="Search pages, projects and skills"
           aria-expanded={count > 0}
           aria-controls={`${id}-list`}
           aria-activedescendant={count > 0 ? optionId(active) : undefined}
@@ -167,7 +164,7 @@ function Finder({ projects, onDone }: { projects: readonly MenuProject[]; onDone
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="go"
-          placeholder="Search pages, projects and claims"
+          placeholder="Search pages, projects and skills"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -176,7 +173,7 @@ function Finder({ projects, onDone }: { projects: readonly MenuProject[]; onDone
           onKeyDown={onInputKey}
           className="type-body h-14 min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-2"
         />
-        <button type="button" onClick={onDone} className="press type-small h-11 rounded-[6px] px-3 text-ink-2 hover:text-ink">
+        <button type="button" onClick={onDone} className="press type-small h-11 rounded-full px-4 text-ink-2 fine-hover:bg-tint fine-hover:text-ink">
           Close
         </button>
       </div>
@@ -201,12 +198,12 @@ function Finder({ projects, onDone }: { projects: readonly MenuProject[]; onDone
                     onClick={onDone}
                     onMouseMove={() => at !== active && setActive(at)}
                     className={cx(
-                      "type-small flex min-h-11 flex-wrap items-center justify-between gap-x-4 rounded-[4px] px-3 py-2",
-                      at === active && "bg-trace-soft outline-1 -outline-offset-1 outline-trace",
+                      "type-small flex min-h-11 flex-wrap items-center justify-between gap-x-4 rounded-[10px] px-3 py-2",
+                      at === active && "bg-tint-2",
                     )}
                   >
                     <span className="font-medium">{item.label}</span>
-                    {item.note ? <span className={item.absent ? "text-absent" : "text-ink-2"}>{item.note}</span> : null}
+                    {item.note ? <span className="text-ink-2">{item.note}</span> : null}
                   </Link>
                 );
               })}
@@ -217,7 +214,7 @@ function Finder({ projects, onDone }: { projects: readonly MenuProject[]; onDone
           <p className="type-small px-3 py-6 text-ink-2">Nothing matches “{query.trim()}”. Try a skill, such as Python, or a project name.</p>
         ) : null}
         {query.trim() === "" ? (
-          <p className="type-fine px-3 pt-2 pb-3 text-ink-2">Type a skill, such as Python or ETL, to find the claims behind it.</p>
+          <p className="type-fine px-3 pt-2 pb-3 text-ink-2">Type a skill, such as Python or ETL, to find where I used it.</p>
         ) : null}
       </div>
       <p role="status" className="sr-only">

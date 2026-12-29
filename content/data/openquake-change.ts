@@ -1,6 +1,5 @@
 /** The five lines added to OpenQuake's validation in commit 68b8505, exactly as merged. */
 export const openquakeChange = {
-  source: "oq-commit",
   file: "openquake/commonlib/oqvalidation.py",
   firstLine: 2159,
   lines: [

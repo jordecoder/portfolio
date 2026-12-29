@@ -19,8 +19,7 @@ function claimLines(claim: Claim): string[] {
     ...(project ? [`- Project: ${project}`] : []),
     ...(open.length > 0
       ? open.map((source) => `- Source: [${source.title}](${source.url}): ${source.detail}`)
-      : ["- No public link"]),
-    ...(claim.limit ? [`- What this does not show: ${claim.limit}`] : []),
+      : []),
     "",
   ];
 }
@@ -31,12 +30,10 @@ export function GET() {
     "",
     `> ${profile.headline} ${profile.intro}`,
     "",
-    "Quote a claim together with what it does not show.",
-    "",
     "## Pages",
     "",
-    page("Résumé", "/resume", "Education, experience, projects and skills. Prints on A4."),
-    page("Résumé as data", "/resume.json", "The same résumé in the JSON Resume format, with sources and limits."),
+    page("Résumé", "/resume", "Education, experience, projects and skills. Prints on one A4 page."),
+    page("Résumé as data", "/resume.json", "The same résumé in the JSON Resume format, with sources."),
     page("Job fit", "/fit", "Paste a job description to see which requirements have evidence here."),
     "",
     "## Case studies",

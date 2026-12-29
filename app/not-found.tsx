@@ -10,24 +10,24 @@ export const metadata: Metadata = {
 };
 
 const pages = [
-  { href: "/", title: "Home", about: "What I have built, with the evidence for each claim." },
+  { href: "/", title: "Home", about: "Who I am and what I have built." },
   { href: "/#work", title: "Selected work", about: "The projects to read first." },
   { href: "/resume", title: "Résumé", about: "The full résumé, ready to print." },
-  { href: "/fit", title: "Job fit", about: "Paste a job description and see which requirements have evidence." },
+  { href: "/fit", title: "Job fit", about: "Paste a job description and see which requirements my work covers." },
 ];
 
 function PageList({ id, title, tone, rows }: {
   id: string;
   title: string;
-  tone: "plain" | "evidence";
+  tone: "plain" | "project";
   rows: readonly { href: string; title: string; about: string }[];
 }) {
   return (
     <div>
       <h3 id={id} className="type-subhead">{title}</h3>
-      <ul aria-labelledby={id} className="mt-4 border-t border-rule">
+      <ul aria-labelledby={id} className="mt-3">
         {rows.map((row) => (
-          <li key={row.href} className="border-b border-rule pt-2 pb-4">
+          <li key={row.href} className="pb-3">
             <TextLink href={row.href} tone={tone} className="type-body inline-flex min-h-11 items-center font-medium">
               {row.title}
             </TextLink>
@@ -57,7 +57,7 @@ export default function NotFound() {
           <PageList
             id="case-studies"
             title="Case studies"
-            tone="evidence"
+            tone="project"
             rows={work.map((w) => ({ href: `/work/${w.slug}`, title: w.title, about: w.summary }))}
           />
         </div>

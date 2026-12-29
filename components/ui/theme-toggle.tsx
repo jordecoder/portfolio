@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cx } from "./cx";
 
@@ -17,16 +17,30 @@ export function ThemeToggle({ className }: { className?: string }) {
     if (document.documentElement.dataset.theme) paintBrowserBar();
   }, []);
 
-  function toggle() {
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
     const root = document.documentElement;
     const system = systemTheme();
     const next = (root.dataset.theme ?? system) === "dark" ? "light" : "dark";
-    root.dataset.switching = "";
-    root.dataset.theme = next;
-    paintBrowserBar(); // Reading the computed colour also applies the new theme now, while transitions are off.
-    requestAnimationFrame(() => {
-      delete root.dataset.switching;
-    });
+    const change = () => {
+      root.dataset.switching = "";
+      root.dataset.theme = next;
+      paintBrowserBar(); // Reading the computed colour also applies the new theme now, while transitions are off.
+      requestAnimationFrame(() => {
+        delete root.dataset.switching;
+      });
+    };
+
+    // The new theme opens in a circle from the button. Without support for it, or with reduced motion, it just changes.
+    if ("startViewTransition" in document && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const box = event.currentTarget.getBoundingClientRect();
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      root.style.setProperty("--wipe-x", `${x}px`);
+      root.style.setProperty("--wipe-y", `${y}px`);
+      root.style.setProperty("--wipe-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+      root.dataset.wipe = "";
+      document.startViewTransition(change).finished.finally(() => delete root.dataset.wipe);
+    } else change();
+
     try {
       // Choosing what the system already uses means following the system again on the next visit.
       if (next === system) localStorage.removeItem("theme");
@@ -42,7 +56,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       data-needs-js
-      className={cx("press inline-flex size-11 items-center justify-center rounded-[6px] text-ink-2 hover:text-ink", className)}
+      className={cx("press inline-flex size-11 items-center justify-center rounded-full text-ink-2 fine-hover:bg-tint fine-hover:text-ink", className)}
     >
       <Moon aria-hidden="true" size={18} strokeWidth={1.75} className="dark:hidden" />
       <Sun aria-hidden="true" size={18} strokeWidth={1.75} className="hidden dark:block" />

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { profile, siteUrl } from "@/content/profile";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
+import { Reveal } from "@/components/motion/reveal";
 import { StructuredData } from "@/components/seo/structured-data";
 import "./globals.css";
 
@@ -30,8 +31,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#212429" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1d21" },
   ],
 };
 
@@ -40,14 +41,14 @@ const savedTheme = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mona.variable} ${commit.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${mona.variable} ${commit.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: savedTheme }} />
       </head>
       <body>
         <a
           href="#main"
-          className="type-small sr-only rounded-[6px] bg-ink font-medium text-page focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-3"
+          className="type-small sr-only rounded-full bg-ink font-medium text-page focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-3"
         >
           Skip to content
         </a>
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Reveal />
         <StructuredData />
       </body>
     </html>

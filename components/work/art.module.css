@@ -1,0 +1,101 @@
+/*
+ * Everything animates transform, opacity or colour, and only while [data-play] or [data-hold] is set.
+ * [data-hold] is the first frame, kept until the picture scrolls into view.
+ */
+.tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--tint);
+  transition: background-color var(--dur-panel) ease;
+}
+.board { display: block; width: 100%; height: 100%; }
+.board :is(rect, circle, g, path) { transform-box: fill-box; transform-origin: center; }
+.reading { position: absolute; z-index: 1; top: 11%; left: 13%; display: flex; align-items: baseline; gap: 0.5rem; color: var(--trace); }
+
+@media (hover: hover) and (pointer: fine) {
+  :global([data-row]):hover .tile { background: var(--tint-2); }
+}
+
+/* Sentinel */
+.count { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1; font-weight: 650; font-stretch: 115%; letter-spacing: -0.03em;}
+.count::before { --count: 0; counter-reset: n var(--count); content: counter(n); }
+.cell, .caught { fill: var(--tone-1); }
+.cross, .crossLate { fill: none; stroke: var(--tone-3); stroke-width: 3.5; stroke-linecap: round; }
+.guard { fill: var(--trace); opacity: 0; }
+@keyframes tally { from { --count: 21; } to { --count: 0; } }
+@keyframes catch { from { fill: var(--bad); } 40% { scale: 0.86; } }
+@keyframes appear { from { opacity: 0; scale: 0.7; } }
+@keyframes pass { 0% { opacity: 0; translate: 0; } 10%, 88% { opacity: 1; } 100% { opacity: 0; translate: 508px 0; } }
+
+/* OpenQuake */
+.dot { fill: var(--tone-1); }
+.dot[data-tone="2"] { fill: var(--tone-2); }
+.dot[data-tone="3"] { fill: var(--tone-3); }
+.ring { fill: none; stroke: var(--tone-2); stroke-width: 2.5; opacity: 0; }
+@keyframes shake { from { scale: 0.45; opacity: 0.35; } 45% { scale: 1.25; opacity: 1; } }
+@keyframes spread { from { scale: 0.05; opacity: 0.9; } to { scale: 1.25; opacity: 0; } }
+
+/* InternSearch */
+.bar { fill: var(--tone-2); }
+.bar[data-peak] { fill: var(--tone-3); }
+.board .bar { transform-origin: bottom; }
+@keyframes grow { from { scale: 1 0.04; } }
+
+/* Robot */
+.track { fill: none; stroke: var(--tone-1); stroke-width: 18; stroke-linecap: round; }
+.trail { fill: none; stroke: var(--tone-3); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0.24; }
+.box { fill: var(--tone-2); }
+.board .robot { transform-box: initial; transform-origin: 0 0; offset-distance: 76%; offset-rotate: auto; }
+.body { fill: var(--trace); }
+.wheel { fill: var(--tone-3); }
+.eye { fill: var(--tint); }
+@keyframes drive { from { offset-distance: 4%; } }
+@keyframes trail { from { stroke-dashoffset: 0.96; } }
+
+/* Agentic RAG */
+.sheet { fill: var(--tone-1); }
+.words { fill: var(--tone-2); }
+.kept .sheet { fill: var(--tone-2); }
+.kept .words { fill: var(--trace); opacity: 0.75; }
+.kept { translate: 0 -12px; }
+.dropped { opacity: 0.45; scale: 0.9; }
+.tick circle { fill: var(--trace); }
+.tick path { fill: none; stroke: var(--tint); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes keep { from { translate: 0; } }
+@keyframes drop { from { opacity: 1; scale: 1; } }
+@keyframes pop { from { opacity: 0; scale: 0.8; } }
+
+/* Analytics */
+.block rect { fill: var(--tone-1); }
+.block[data-tone="2"] rect { fill: var(--tone-2); }
+.block[data-tone="3"] rect { fill: var(--tone-1); }
+.block rect[data-head] { fill: var(--tone-3); }
+@keyframes join { from { translate: var(--from-x) var(--from-y); opacity: 0.55; } }
+
+/* The players. */
+:is([data-play], [data-hold]) {
+  & .count::before { animation: tally 1200ms linear 150ms both; }
+  & .caught { animation: catch 320ms var(--ease-out) var(--d) both; }
+  & .crossLate { animation: appear 240ms var(--ease-out) var(--d) both; }
+  & .guard { animation: pass 1400ms linear both; }
+  & .dot { animation: shake 620ms var(--ease-out) var(--d) both; }
+  & .ring { animation: spread 1500ms var(--ease-out) var(--d) both; }
+  & .bar { animation: grow 620ms var(--ease-out) var(--d) both; }
+  & .robot { animation: drive 2000ms var(--ease-in-out) both; }
+  & .trail { animation: trail 2000ms var(--ease-in-out) both; }
+  & .kept { animation: keep 460ms var(--ease-out) var(--d) both; }
+  & .dropped { animation: drop 460ms var(--ease-out) var(--d) both; }
+  & .tick { animation: pop 280ms var(--ease-out) 720ms both; }
+  & .block { animation: join 760ms var(--ease-in-out) var(--d) both; }
+}
+[data-hold] :is(.count, .board *) { animation-play-state: paused; }
+[data-hold] .count::before { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .board *, .count::before { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .tile { border: 1px solid CanvasText; }
+}

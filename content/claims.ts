@@ -4,11 +4,9 @@ export type Claim = {
   id: string;
   /** Full sentence, first person implied. */
   text: string;
-  /** The short form used in the hero map and in search results. */
+  /** The short form: the line people scan. */
   short: string;
   sources: readonly SourceId[];
-  /** What the evidence does NOT show. Always displayed with the evidence. */
-  limit?: string;
   skills: readonly string[];
   work?: WorkSlug;
 };
@@ -18,28 +16,25 @@ export type WorkSlug = "sentinel" | "openquake" | "internsearch" | "robot" | "ag
 export const claims: readonly Claim[] = [
   {
     id: "openquake-merged",
-    text: "Got a change merged into OpenQuake, the open-source earthquake risk engine, so damage models built on Japan's seismic intensity scale can run on imported ground motion.",
+    text: "Got a change merged into OpenQuake, the open-source earthquake risk engine, so scenario damage models built on Japan's seismic intensity scale can run on imported ground motion.",
     short: "Got a fix merged into OpenQuake",
     sources: ["oq-pr", "oq-commit", "oq-followup"],
-    limit: "It covers one calculation type, scenario damage with imported ground motion. Other modes still refuse the scale on purpose.",
     skills: ["Python", "Open source", "Testing", "OpenQuake"],
     work: "openquake",
   },
   {
     id: "guard-zero-unsafe",
-    text: "Owned the recovery Guard in Sentinel, which let through 0 of 27 unsafe repair proposals. With basic state and policy checks alone, 21 of the 27 got through.",
-    short: "Cut unsafe approvals from 21 to 0",
+    text: "Owned the recovery Guard in Sentinel. It let through none of the 27 unsafe repairs I wrote to test it. Basic state and policy checks alone let through 21.",
+    short: "Cut unsafe approvals from 21 to 0 in testing",
     sources: ["guard-results", "guard-cases", "guard-commit"],
-    limit: "The 27 unsafe and 6 safe cases are synthetic and written by hand. They are not live incidents.",
     skills: ["Python", "Kubernetes", "Evaluation", "Testing", "AI agents", "Policy engine"],
     work: "sentinel",
   },
   {
     id: "rca-39-of-50",
-    text: "Sentinel's root-cause agent, built by the team, named the right service first in 39 of 50 benchmark fault cases.",
+    text: "Sentinel's root-cause agent, built by the team, named the right service first in 39 of 50 benchmark fault cases, in an exploratory run.",
     short: "Agent found the fault in 39 of 50 cases",
     sources: ["rca-report", "sentinel-repo"],
-    limit: "The team records this as an exploratory run with no baseline (95% interval 0.65 to 0.87), not a final accuracy result.",
     skills: ["LLM evaluation", "AI agents", "Kubernetes", "Ollama"],
     work: "sentinel",
   },
@@ -64,7 +59,6 @@ export const claims: readonly Claim[] = [
     text: "Built InternSearch, a pipeline that has collected 3,986 different internship listings from 554 companies.",
     short: "Collected 3,986 listings",
     sources: ["intern-history", "intern-live", "intern-sources"],
-    limit: "About half arrived in the first week, when the pipeline loaded what was already open. The same job posted on two sites counts twice.",
     skills: ["Python", "ETL", "Data pipelines", "SQLite", "REST APIs", "Web scraping"],
     work: "internsearch",
   },
@@ -73,7 +67,6 @@ export const claims: readonly Claim[] = [
     text: "It published fresh data on every one of the 185 days to 29 December 2026, on an hourly schedule.",
     short: "Fresh data 185 days running",
     sources: ["intern-history", "intern-workflow"],
-    limit: "Every day is covered, not every hour. GitHub sometimes delays or skips scheduled runs.",
     skills: ["GitHub Actions", "CI/CD", "Automation", "Reliability"],
     work: "internsearch",
   },
@@ -90,7 +83,6 @@ export const claims: readonly Claim[] = [
     text: "Wrote its AI service, which tailors applications and runs mock interviews through the Claude API, with every response checked against a schema.",
     short: "Built a schema-checked AI service",
     sources: ["intern-repo", "intern-tests"],
-    limit: "The hosted version of this service is switched off to save cost. The code and tests are public.",
     skills: ["FastAPI", "Claude API", "Structured outputs", "Pydantic", "Python"],
     work: "internsearch",
   },
@@ -107,7 +99,6 @@ export const claims: readonly Claim[] = [
     text: "Built an agentic retrieval system at the SIT-NVIDIA AI Centre that checks whether it has enough evidence before it writes a report.",
     short: "Made a RAG system check its evidence",
     sources: ["rag-case"],
-    limit: "The work was for a client. The case study describes the method and leaves out the data, the client and the results.",
     skills: ["RAG", "LlamaIndex", "LanceDB", "GPT-4o", "Python", "Gradio", "AI agents", "Vector search"],
     work: "agentic-rag",
   },
@@ -116,16 +107,14 @@ export const claims: readonly Claim[] = [
     text: "Designed data models and wrote SQL ETL at Azendian Solutions for an education analytics platform.",
     short: "Designed data models and SQL ETL",
     sources: ["azendian-case"],
-    limit: "Client schemas and data are left out. Another team built the production dashboards.",
     skills: ["SQL", "ETL", "Data modelling", "erwin", "Data quality", "Requirements", "Business intelligence"],
     work: "analytics-platform",
   },
   {
     id: "llama-open",
-    text: "Opened a pull request to LlamaIndex that fixes how its LanceDB store filters metadata.",
+    text: "Opened a pull request to LlamaIndex that fixes how its LanceDB store filters metadata. It is waiting for review.",
     short: "Proposed a fix to LlamaIndex",
     sources: ["llama-pr"],
-    limit: "Open and waiting for review. It has not been merged.",
     skills: ["Python", "Open source", "LlamaIndex", "LanceDB"],
   },
   {
@@ -138,6 +127,3 @@ export const claims: readonly Claim[] = [
 ];
 
 export const claimById = Object.fromEntries(claims.map((c) => [c.id, c])) as Record<string, Claim>;
-
-/** Order matters: these are the lines drawn in the hero map. */
-export const heroClaimIds = ["openquake-merged", "guard-zero-unsafe", "internsearch-uptime", "robot-motion", "rag-gate"] as const;

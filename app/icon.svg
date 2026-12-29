@@ -1,12 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Jordan Goh</title>
-  <clipPath id="r"><rect width="32" height="32" rx="5"/></clipPath>
-  <g clip-path="url(#r)">
-    <path fill="#ffffff" d="M0 0h16v32H0z"/>
-    <path fill="#c5340f" d="M16 0h16v11H16z"/>
-    <path fill="#2456e6" d="M16 11h16v10H16z"/>
-    <path fill="#087a56" d="M16 21h16v11H16z"/>
-    <path fill="none" stroke="#c5340f" stroke-width="4" d="M0 24h5c7 0 5-18 11-18"/>
-    <path fill="none" stroke="#ffffff" stroke-width="4" d="M16 6h7"/>
-  </g>
+  <rect x="1" y="1" width="14" height="14" rx="4" fill="#6382af"/>
+  <rect x="17" y="1" width="14" height="14" rx="4" fill="#d8aa9b"/>
+  <rect x="1" y="17" width="14" height="14" rx="4" fill="#96c2a9"/>
+  <rect x="17" y="17" width="14" height="14" rx="4" fill="#c9b38c"/>
 </svg>

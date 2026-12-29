@@ -1,139 +1,48 @@
 /* Native radios stay in the accessibility tree and take focus; only their drawing is replaced. */
-.input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
+.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 
+/* The filled pill slides to the choice, so the switch reads as one control and not as two buttons. */
 .switch {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 0.5rem;
+  max-width: 22rem;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--tone-1);
 }
-.option {
-  position: relative;
-  padding: 0.75rem 0.75rem 0.75rem 0;
-  border-top: 1px solid var(--evidence-ink-2);
-  color: var(--evidence-ink-2);
-}
-.option + .option {
-  padding-left: 0.75rem;
-}
-.option:has(:checked) {
-  color: var(--ink);
-  box-shadow: inset 0 3px 0 var(--ink);
-}
-.option:has(:focus-visible),
-.case:has(:focus-visible) {
-  outline: 2px solid var(--trace);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-.body {
-  display: grid;
-  gap: 2rem;
-  margin-top: 1.5rem;
-}
-.row {
-  display: grid;
-  grid-template-columns: 5.875rem 1fr;
-  column-gap: 0.5rem;
-  align-items: start;
-}
-.rowName {
-  padding-top: 0.65rem;
-  line-height: 1.3;
-}
-.rowCount {
-  display: none;
-}
-.safe {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid color-mix(in oklab, var(--evidence-ink-2) 35%, transparent);
-}
-.case {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-}
-.case[data-shown]::after {
+.switch::before {
   content: "";
   position: absolute;
-  inset: 3px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  pointer-events: none;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--page);
+  transition: translate var(--dur-panel) var(--ease-in-out);
+}
+.switch[data-gate="full"]::before { translate: 100% 0; }
+.option { position: relative; display: grid; place-items: center; min-height: 2.75rem; font-weight: 500; color: var(--ink); }
+.option:has(:focus-visible) { outline: 2px solid var(--trace); outline-offset: 2px; border-radius: 999px; }
+
+.squares { display: grid; grid-template-columns: repeat(9, minmax(0, 3rem)); gap: 6px; margin-top: 0.625rem; }
+.case { position: relative; display: block; aspect-ratio: 1; border-radius: 22%; transition: scale var(--dur-press) var(--ease-out); }
+.case::after { content: ""; position: absolute; inset: -3px; border-radius: 26%; border: 2px solid transparent; pointer-events: none; }
+.case[data-shown]::after { border-color: var(--ink); }
+.case:has(:focus-visible)::after { border-color: var(--trace); }
+.case:active { scale: 0.94; }
+/* Switching runs across the columns in the order the eye reads them. */
+.case svg > * { transition-delay: calc(var(--i) * 22ms); }
+@media (max-width: 40rem) {
+  /* Six to a line keeps each square large enough for a thumb. */
+  .squares { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
-/* On a phone the reading pane stays in sight while you tap through the squares. */
-.detail {
-  position: sticky;
-  bottom: 0;
-  margin-inline: -1.25rem;
-  padding: 1rem 1.25rem;
-  background: var(--evidence);
-  border-top: 1px solid var(--evidence-ink-2);
-}
-@media (max-height: 40rem) {
-  .detail {
-    position: static;
-  }
-}
-.verdict {
-  display: grid;
-  grid-template-columns: 5.875rem 1fr;
-  column-gap: 0.5rem;
-}
-.verdict + .verdict {
-  margin-top: 0.5rem;
-}
-
-@media (min-width: 48rem) {
-  .row {
-    grid-template-columns: 10rem 1fr 7rem;
-    align-items: center;
-  }
-  .rowName {
-    padding-top: 0;
-  }
-  .rowCount {
-    display: block;
-    text-align: right;
-    color: var(--evidence-ink-2);
-  }
-  .detail {
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
-  }
-}
-/* Narrow two-column layout: the counts step aside so eight squares fit on one line. */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .row {
-    grid-template-columns: 9.5rem 1fr;
-  }
-  .rowCount {
-    display: none;
-  }
-}
-@media (min-width: 64rem) {
-  .body {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 3rem;
-    margin-top: 2rem;
-  }
-  .detail {
-    position: static;
-    margin: 0;
-    padding: 0 0 0 1.5rem;
-    border-top: 0;
-    border-left: 1px solid var(--evidence-ink-2);
-  }
+.swap { animation: swap var(--dur-panel) var(--ease-out); }
+@keyframes swap { from { opacity: 0; translate: 0 8px; filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .switch::before, .case { transition: none; }
+  .case:active { scale: none; }
+  .case svg > * { transition-delay: 0ms; }
+  .swap { animation-name: swap-still; }
+  @keyframes swap-still { from { opacity: 0; } }
 }

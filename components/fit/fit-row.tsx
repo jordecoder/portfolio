@@ -1,52 +1,34 @@
 import type { ReactNode } from "react";
-import { ClaimDisclosure } from "@/components/evidence/claim-disclosure";
-import ledger from "@/components/evidence/claim-disclosure.module.css";
-import { cx } from "@/components/ui/cx";
+import { SourceChips } from "@/components/evidence/source-link";
 import type { FitRow as Row } from "@/lib/search";
-import styles from "./fit-row.module.css";
+import { FitMark } from "./fit-key";
 
-/** One requirement in the advert's own words, and a line to everything found for it. */
+/** One requirement in the advert's own words, and what covers it. */
 export function FitRow({ row }: { row: Row }) {
-  const { matches, skills, missing } = row;
-  // Claims with nothing public behind them already say so, so don't list their skills again.
+  const { matches, skills, missing, status, partial } = row;
+  // A matched result already names its skills, so don't list them again.
   const shown = matches.flatMap((m) => m.claim.skills);
   const listed = skills.filter((s) => !shown.includes(s));
-  const silent = matches.length + skills.length + missing.length === 0;
 
   return (
-    <li className="grid gap-y-2 border-t border-rule py-4 lg:grid-cols-12 lg:gap-x-6 lg:py-2">
-      <div className="lg:col-span-5 lg:py-3">
-        <p className="max-w-[60ch] [overflow-wrap:anywhere]">
-          <Marked row={row} />
-        </p>
-        {row.partial ? <p className="type-small mt-1 text-ink-2">Covered in part</p> : null}
+    <li className="grid gap-x-10 gap-y-4 rounded-[14px] py-5 lg:grid-cols-12">
+      <div className="flex gap-4 lg:col-span-5">
+        <FitMark status={status} partly={partial} />
+        <div className="max-w-[56ch] [overflow-wrap:anywhere]">
+          <p><Marked row={row} /></p>
+          {partial ? <p className="type-small mt-0.5 text-ink-2">Partly covered</p> : null}
+        </div>
       </div>
-      <ul className={cx("lg:col-span-7", styles.found)}>
-        {matches.map(({ claim }) => {
-          const isPublic = !claim.sources.includes("no-public");
-          return (
-            <li key={claim.id} data-found={isPublic ? "evidence" : "unlinked"}>
-              <ClaimDisclosure claimId={claim.id} form="short" newTab />
-            </li>
-          );
-        })}
-        {listed.length > 0 ? (
-          <Item found="unlinked" status={<span className="text-absent">No public link</span>}>{listed.join(", ")}</Item>
-        ) : null}
-        {missing.length > 0 ? <Item found="none" status="No match found">{missing.join(", ")}</Item> : null}
-        {silent ? <Item found="none" status="No match found">This line names no skill the search knows.</Item> : null}
-      </ul>
-    </li>
-  );
-}
-
-/** Same ledger as a claim, so what is missing carries the same weight as what is there. */
-function Item({ found, status, children }: { found: "unlinked" | "none"; status: ReactNode; children: ReactNode }) {
-  return (
-    <li data-found={found} className="@container">
-      <div className={ledger.row}>
-        <span className={cx(ledger.claim, "[overflow-wrap:anywhere]")}>{children}</span>
-        <span className={cx("type-small", ledger.count)}>{status}</span>
+      <div className="grid content-start gap-y-5 pl-11 lg:col-span-7 lg:pl-0">
+        {matches.map(({ claim }) => (
+          <div key={claim.id} data-hue={claim.work}>
+            <p className="font-medium">{claim.short}</p>
+            <SourceChips ids={claim.sources} about={claim.short} newTab className="mt-2" />
+          </div>
+        ))}
+        {listed.length > 0 ? <p>{listed.join(", ")} <span className="text-ink-2">on my résumé</span></p> : null}
+        {missing.length > 0 ? <p className="text-ink-2">Not found: {missing.join(", ")}</p> : null}
+        {matches.length + skills.length + missing.length === 0 ? <p className="text-ink-2">This line names no skill the search knows.</p> : null}
       </div>
     </li>
   );
