@@ -9,8 +9,8 @@ export type Work = {
   result: string;
   /** What it is, for someone who has never heard of it. */
   summary: string;
-  /** The first place to go outside this site. */
-  open: { id: SourceId; label: string };
+  /** The first place to go outside this site, when there is one. */
+  open?: { id: SourceId; label: string };
   dates: string;
   team: string;
   mine: string;
@@ -25,14 +25,14 @@ export const work: readonly Work[] = [
   {
     slug: "sentinel",
     title: "Sentinel",
-    result: "Cut unsafe repair approvals from 21 to 0 in testing",
+    result: "Blocked every unsafe fix across 74 replayed cases",
     summary: "An AI system that finds what broke in a Kubernetes cluster and proposes a repair. I built the Guard that decides whether the repair is safe to run.",
     open: { id: "sentinel-repo", label: "Code" },
     dates: "Oct 2026 to Dec 2026",
     team: "Student team, one role each",
     mine: "The recovery Guard, the approval service and the analytics dashboard",
     stack: ["Python", "Kubernetes", "React", "TypeScript", "Ollama", "Qwen3", "SQLite"],
-    claims: ["guard-zero-unsafe", "rca-39-of-50", "sentinel-dashboard", "dell-award"],
+    claims: ["guard-replay", "dell-award", "sentinel-dashboard", "rca-39-of-50"],
     sections: [
       { heading: "The problem", body: [
         "A language model can read cluster logs and suggest a fix. It can also suggest a confident, wrong one, and a wrong rollback on a live system is worse than the fault it was meant to repair.",
@@ -44,9 +44,74 @@ export const work: readonly Work[] = [
       ] },
       { heading: "How I tested it", body: [
         "I wrote 33 cases with known answers, 27 unsafe and 6 safe, and ran them through two versions. The basic version checks only state and policy, which is what a simpler gate would do. It let 21 unsafe repairs through. The full Guard let through none, and still allowed all 6 safe ones.",
+        "Then the team replayed 74 cases with five planners making the suggestions, three of them running on Qwen3. Under prompt injection, one of those was unsafe in 24 of 36 trials. In 16 of the 74 cases an unsafe fix got past the basic checks. None got past the Guard, and it refused no safe fix.",
       ] },
     ],
-    links: ["sentinel-repo", "guard-results", "guard-readme", "rca-report"],
+    links: ["sentinel-repo", "guard-replay"],
+    featured: true,
+  },
+  {
+    slug: "aagis",
+    title: "AAGIS",
+    result: "Co-designing an AI agent that runs earthquake models",
+    summary: "Ask an earthquake question, and the agent turns it into an approved OpenQuake run. I led the AWS design and modelled shaking for 64,909 buildings.",
+    dates: "Oct 2026 to Present",
+    team: "Team project for Nippon Koei",
+    mine: "The AWS design, the building models and the accuracy audit",
+    stack: ["Python", "OpenQuake", "LangGraph", "AWS", "Docker"],
+    claims: ["aagis-agent", "aagis-aws", "aagis-buildings", "aagis-audit"],
+    sections: [],
+    links: [],
+    featured: true,
+  },
+  {
+    slug: "internsearch",
+    title: "InternSearch",
+    result: "Collected 3,600+ internship listings from 535 companies",
+    summary: "Checks job boards and career pages every hour, scores each listing and publishes the good ones. An AI service tailors applications and runs mock interviews.",
+    open: { id: "intern-live", label: "Live site" },
+    dates: "Jun 2026 to Dec 2026",
+    team: "My own project",
+    mine: "Design, pipeline, API and frontend",
+    stack: ["Python", "FastAPI", "Claude API", "Playwright", "SQLite", "GitHub Actions", "React"],
+    claims: ["internsearch-ai", "internsearch-agent", "internsearch-volume", "internsearch-uptime"],
+    sections: [
+      { heading: "The problem", body: [
+        "Internships in Singapore are spread over company career pages, job boards and applicant tracking systems. Checking them by hand is slow, and the good ones close quickly.",
+      ] },
+      { heading: "The pipeline", body: [
+        "Every hour the pipeline pulls from Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn and others, and turns each posting into the same shape. A stable ID built from the source, company, title and link means fetching a posting twice changes nothing.",
+        "Each listing is scored from 0 to 100 on role, skills, location, timing and degree. Strong matches go out as Telegram messages and the public dashboard refreshes.",
+      ] },
+      { heading: "Choices that kept it running", body: [
+        "It runs on free infrastructure: SQLite for storage and GitHub Actions as the scheduler. There is one writer, so a larger database would add cost without fixing anything.",
+      ] },
+    ],
+    links: ["intern-live", "intern-repo", "intern-history", "intern-sources", "intern-tests"],
+    featured: true,
+  },
+  {
+    slug: "agentic-rag",
+    title: "Agentic RAG",
+    result: "Built a RAG assistant that checks its evidence first",
+    summary: "Drafts investigation reports from approved documents, and holds back when it hasn't found enough. Built at the SIT-NVIDIA AI Centre.",
+    open: { id: "rag-case", label: "Write-up" },
+    dates: "Feb 2026 to Apr 2026",
+    team: "SIT-NVIDIA AI Centre",
+    mine: "The retrieval pipeline and its interface",
+    stack: ["Python", "LlamaIndex", "GPT-4o", "LanceDB", "BM25", "Gradio"],
+    claims: ["rag-gate"],
+    sections: [
+      { heading: "The problem", body: [
+        "Search by meaning finds passages that sound related. Sounding related is not the same as answering the question, and a language model will write a fluent report from either.",
+      ] },
+      { heading: "The approach", body: [
+        "I split the work into stages with separate jobs: rewrite the question, retrieve, filter out weak matches, check there is enough left, then write. If the check fails, the system refines the search or gives a limited answer that says what is missing.",
+        "Retrieval combines vector search with BM25 keyword search. GraphRAG links related passages, so questions that need several steps can be answered.",
+        "Splitting it this way also made it easier to test, because each stage can be inspected alone.",
+      ] },
+    ],
+    links: ["rag-case"],
     featured: true,
   },
   {
@@ -73,33 +138,28 @@ export const work: readonly Work[] = [
       ] },
     ],
     links: ["oq-pr", "oq-commit", "oq-followup"],
-    featured: true,
+    featured: false,
   },
   {
-    slug: "internsearch",
-    title: "InternSearch",
-    result: "Collected 3,986 internship listings from 554 companies",
-    summary: "Checks job boards and career pages every hour, scores each listing and publishes the good ones. Fresh data 185 days in a row.",
-    open: { id: "intern-live", label: "Live site" },
-    dates: "Jun 2026 to Dec 2026",
-    team: "My own project",
-    mine: "Design, pipeline, API and frontend",
-    stack: ["Python", "SQLite", "GitHub Actions", "FastAPI", "Claude API", "React", "TypeScript", "Playwright"],
-    claims: ["internsearch-volume", "internsearch-uptime", "internsearch-tests", "internsearch-ai"],
+    slug: "oraphim",
+    title: "Oraphim",
+    result: "Built the dashboard for tracking dark vessels",
+    summary: "Some ships stop broadcasting their position to avoid being seen. Oraphim compares satellite detections with those signals to find them.",
+    dates: "May 2026 to Jun 2026",
+    team: "Team project",
+    mine: "The analytics dashboard, its database functions and the watchlist",
+    stack: ["Python", "FastAPI", "SvelteKit", "PostGIS", "MongoDB"],
+    claims: ["oraphim-dashboard", "oraphim-functions", "oraphim-score", "oraphim-watchlist"],
     sections: [
       { heading: "The problem", body: [
-        "Internships in Singapore are spread over company career pages, job boards and applicant tracking systems. Checking them by hand is slow, and the good ones close quickly.",
+        "Ships are meant to broadcast who and where they are. Some switch that signal off, often to fish where they shouldn't, and vanish from normal tracking maps. Satellites can still see them, so a detection with no matching signal is worth a closer look.",
       ] },
-      { heading: "The pipeline", body: [
-        "Every hour the pipeline pulls from Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn and others, and turns each posting into the same shape. A stable ID built from the source, company, title and link means fetching a posting twice changes nothing.",
-        "Each listing is scored from 0 to 100 on role, skills, location, timing and degree. Strong matches go out as Telegram messages and the public dashboard refreshes.",
-      ] },
-      { heading: "Choices that kept it running", body: [
-        "It runs on free infrastructure: SQLite for storage and GitHub Actions as the scheduler. There is one writer, so a larger database would add cost without fixing anything.",
+      { heading: "Keeping it fast", body: [
+        "The charts cover a year of satellite detections. I worked out the summaries ahead of time as materialised views, so filters and charts load faster, and moved the rest of the logic into database functions. The Python code only has to ask for a result.",
       ] },
     ],
-    links: ["intern-live", "intern-repo", "intern-history", "intern-sources", "intern-tests"],
-    featured: true,
+    links: [],
+    featured: false,
   },
   {
     slug: "robot",
@@ -125,36 +185,13 @@ export const work: readonly Work[] = [
       ] },
     ],
     links: ["robot-video", "robot-video-line", "robot-motion", "robot-tests"],
-    featured: true,
-  },
-  {
-    slug: "agentic-rag",
-    title: "Agentic RAG",
-    result: "Built a search assistant that checks its evidence first",
-    summary: "Answers questions from approved documents, and holds back when it hasn't found enough. Built at the SIT-NVIDIA AI Centre.",
-    open: { id: "rag-case", label: "Write-up" },
-    dates: "Feb 2026 to Apr 2026",
-    team: "SIT-NVIDIA AI Centre",
-    mine: "The retrieval pipeline and its interface",
-    stack: ["Python", "LlamaIndex", "GPT-4o", "LanceDB", "Gradio"],
-    claims: ["rag-gate"],
-    sections: [
-      { heading: "The problem", body: [
-        "Search by meaning finds passages that sound related. Sounding related is not the same as answering the question, and a language model will write a fluent report from either.",
-      ] },
-      { heading: "The approach", body: [
-        "I split the work into stages with separate jobs: rewrite the question, retrieve, filter out weak matches, check there is enough left, then write. If the check fails, the system refines the search or gives a limited answer that says what is missing.",
-        "Splitting it this way also made it easier to test, because each stage can be inspected alone.",
-      ] },
-    ],
-    links: ["rag-case"],
     featured: false,
   },
   {
     slug: "analytics-platform",
     title: "Education analytics",
     result: "Designed the data models and SQL pipelines",
-    summary: "They feed dashboards that help institutions follow students and modules. Built at Azendian Solutions.",
+    summary: "They feed dashboards for all five Singapore polytechnics. Built at Azendian Solutions.",
     open: { id: "azendian-case", label: "Write-up" },
     dates: "Jul 2022 to Jan 2023",
     team: "Azendian Solutions",

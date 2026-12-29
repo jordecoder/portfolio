@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { WorkSlug } from "@/content/claims";
-import { unsafeGroups } from "./guard-data";
+import replay from "@/content/data/guard-replay.json";
 import { laterWeeks, peakIndex } from "./weekly-data";
 import styles from "./art.module.css";
 
@@ -14,30 +14,29 @@ function Board({ children }: { children: ReactNode }) {
   return <svg viewBox="0 0 640 360" className={styles.board}>{children}</svg>;
 }
 
-/** The 27 unsafe repairs from the recorded run. The Guard passes over them and stops every one. */
+/** The 74 cases of the recorded replay. The Guard passes over them and stops every unsafe fix. */
 function Sentinel() {
-  const cases = unsafeGroups.flatMap((g) => g.cases);
-  const [size, gap, left, top] = [42, 12, 84, 134];
+  const [size, step, left, top, across] = [26, 33.5, 72, 134, 15];
   const sweep = 1200;
+  const unsafe = new Set(replay.letThroughByBasicChecks);
   return (
     <>
       <p className={styles.reading}>
-        <span className={styles.count} />
-        <span className="type-small">of 27 unsafe repairs let through</span>
+        <span className={styles.count} style={{ "--start": unsafe.size } as CSSProperties} />
+        <span className="type-small">of {replay.cases} cases let an unsafe fix through</span>
       </p>
       <Board>
-        {cases.map((c, i) => {
-          const col = i % 9;
+        {Array.from({ length: replay.cases }, (_, i) => {
+          const [x, y] = [left + (i % across) * step, top + Math.floor(i / across) * step];
+          if (!unsafe.has(i)) return <rect key={i} x={x} y={y} width={size} height={size} rx="7" className={styles.cell} />;
           return (
-            <g key={c.id} style={wait(150 + ((col + 0.6) / 9) * sweep)}>
-              <rect x={left + col * (size + gap)} y={top + Math.floor(i / 9) * (size + gap)} width={size} height={size} rx="9"
-                className={c.basic.verdict === "ALLOW" ? styles.caught : styles.cell} />
-              <path d={`M${left + col * (size + gap) + 14} ${top + Math.floor(i / 9) * (size + gap) + 14}l12 12m0-12l-12 12`}
-                className={c.basic.verdict === "ALLOW" ? styles.crossLate : styles.cross} />
+            <g key={i} style={wait(150 + (((i % across) + 0.6) / across) * sweep)}>
+              <rect x={x} y={y} width={size} height={size} rx="7" className={styles.caught} />
+              <path d={`M${x + 9} ${y + 9}l8 8m0-8l-8 8`} className={styles.crossLate} />
             </g>
           );
         })}
-        <rect x={left - 22} y={top - 18} width="6" height="184" rx="3" className={styles.guard} />
+        <rect x={left - 20} y={top - 16} width="6" height="192" rx="3" className={styles.guard} />
       </Board>
     </>
   );
@@ -145,11 +144,69 @@ function Analytics() {
   );
 }
 
+/** A district from above. Shaking crosses it, and the buildings most likely to be damaged stay marked. */
+function Aagis() {
+  // A fixed sequence stands in for chance, so the server and the browser draw the same city.
+  let seed = 7;
+  const next = () => (seed = (seed * 73 + 41) % 997) / 997;
+  const rows = [50, 92, 134, 226, 268, 310].map((y) => {
+    const buildings: { x: number; w: number; h: number; tone: number }[] = [];
+    // Two roads run down between three blocks, and each block is filled to its edge.
+    for (const [from, to] of [[44, 204], [234, 400], [430, 596]]) {
+      for (let x = from; x < to; ) {
+        const wide = 24 + Math.round(next() * 34);
+        const w = to - x - wide < 32 ? to - x : wide;
+        buildings.push({ x, w, h: 34, tone: next() > 0.72 ? 3 : next() > 0.6 ? 2 : 1 });
+        x += w + 7;
+      }
+    }
+    return { y, buildings };
+  });
+  return (
+    <Board>
+      {rows.flatMap(({ y, buildings }) => buildings.map((b) => (
+        <rect key={`${b.x} ${y}`} x={b.x} y={y - 17} width={b.w} height={b.h} rx="5" data-tone={b.tone} className={styles.building} style={wait(b.x * 1.5 + y * 0.9)} />
+      )))}
+    </Board>
+  );
+}
+
+/** Ships that broadcast are always on the map. The satellite's pass brings out the ones that don't. */
+function Oraphim() {
+  const seen = [[118, 92, 20], [206, 216, -35], [318, 128, 70], [402, 276, 15], [470, 78, -20]];
+  const dark = [[262, 296, 40], [364, 196, -50], [508, 190, 25]];
+  const ship = "M0 -15C5 -9 7 -3 7 4L5 13H-5L-7 4C-7 -3 -5 -9 0 -15Z";
+  return (
+    <Board>
+      <path d="M640 0V360H598C566 332 604 300 574 262C548 230 590 196 576 150C564 108 604 78 584 36C578 22 584 8 590 0Z" className={styles.land} />
+      <path d="M0 360V292C34 280 52 306 84 304C112 302 118 334 150 360Z" className={styles.land} />
+      <rect x="-90" y="0" width="90" height="360" className={styles.swath} />
+      {seen.map(([x, y, turn]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="24" className={styles.signal} />
+          <path d={ship} transform={`translate(${x} ${y}) rotate(${turn})`} className={styles.ship} />
+        </g>
+      ))}
+      {dark.map(([x, y, turn]) => (
+        <g key={x} style={wait(150 + (x / 640) * 1500)}>
+          <circle cx={x} cy={y} r="27" className={styles.ping} />
+          <g className={styles.found}>
+            <circle cx={x} cy={y} r="27" className={styles.halo} />
+            <path d={ship} transform={`translate(${x} ${y}) rotate(${turn})`} />
+          </g>
+        </g>
+      ))}
+    </Board>
+  );
+}
+
 export const art: Record<WorkSlug, () => ReactNode> = {
   sentinel: Sentinel,
-  openquake: OpenQuake,
+  aagis: Aagis,
   internsearch: InternSearch,
-  robot: Robot,
   "agentic-rag": AgenticRag,
+  openquake: OpenQuake,
+  oraphim: Oraphim,
+  robot: Robot,
   "analytics-platform": Analytics,
 };

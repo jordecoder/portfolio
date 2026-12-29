@@ -13,7 +13,9 @@ const tones: Record<WorkSlug, readonly [string, string, string, string, string]>
   internsearch: ["#e9f4ee", "#c7e0d1", "#96c2a9", "#548f70", "#2a6247"],
   robot: ["#f6f0e7", "#e4d7c0", "#c9b38c", "#987c48", "#6a511e"],
   "agentic-rag": ["#f3eef8", "#dfd4eb", "#c0acd3", "#8d74a4", "#614a75"],
-  "analytics-platform": ["#e7f4f6", "#c1e0e6", "#8bc0cb", "#408d9b", "#0c606d"],
+  "analytics-platform": ["#eff2e8", "#d5ddc5", "#afbc93", "#788852", "#4e5c2a"],
+  aagis: ["#f9edf2", "#ecd0db", "#d4a7ba", "#a56d85", "#75435a"],
+  oraphim: ["#e7f3f7", "#c1dfe8", "#8cbfcf", "#438c9f", "#125f71"],
 };
 const ink = "#24262b";
 
@@ -22,10 +24,10 @@ const font = await readFile(join(process.cwd(), "fonts/share-image-sans.ttf"));
 /** A quiet, fixed pattern: which tone each square takes. */
 const pattern = [1, 2, 1, 3, 2, 3, 1, 1, 1, 1, 3, 2, 3, 2, 1, 1];
 
-/** Name, title and one line on the project's tint, with a block of its tones. The home page shows all six colours. */
+/** Name, title and one line on the project's tint, with a block of its tones. The home page shows every project's colour. */
 export function shareImage({ title, line, slug }: { title: string; line: string; slug?: WorkSlug }) {
   const [tint, , , , text] = tones[slug ?? "sentinel"];
-  const squares = slug ? pattern.map((n) => tones[slug][n]) : pattern.map((n, i) => Object.values(tones)[(i * 5 + (i >> 2)) % 6][n]);
+  const squares = slug ? pattern.map((n) => tones[slug][n]) : pattern.map((n, i) => Object.values(tones)[(i * 5 + (i >> 2)) % 8][n]);
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: tint, color: ink, fontFamily: "Share Image Sans" }}>

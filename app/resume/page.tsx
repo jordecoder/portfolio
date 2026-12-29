@@ -1,31 +1,22 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ReorderItem } from "@/components/motion/reorder";
 import { Bullets, Entry, railCell, row } from "@/components/resume/entry";
-import { lensLabel, orderProjects, orderSkills, readLens, rolesInOrder, sectionOrder } from "@/components/resume/lens";
-import { LensSwitch } from "@/components/resume/lens-switch";
-import { publicSite } from "@/components/resume/site-address";
 import { caseStudyFor, proofFor } from "@/components/resume/proof";
+import { publicSite } from "@/components/resume/site-address";
 import { Container } from "@/components/ui/container";
 import { cx } from "@/components/ui/cx";
 import { PageHeader } from "@/components/ui/section";
 import { TextLink } from "@/components/ui/text-link";
 import { profile } from "@/content/profile";
-import { education, type Lens } from "@/content/resume";
+import { education, openSource, projects, roles, skills, type Project } from "@/content/resume";
 import { formatRange } from "@/lib/format";
 import "./print.css";
 
-type Props = { searchParams: Promise<{ lens?: string | string[] }> };
-
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const lens = readLens((await searchParams).lens);
-  return {
-    // The title changes with the lens, so the change is announced and a shared link says what it is.
-    title: lens === "data" ? "Résumé" : `Résumé, ${lensLabel(lens)}`,
-    description: `Résumé of ${profile.name}. Experience, projects and skills.`,
-    alternates: { canonical: "/resume" },
-  };
-}
+export const metadata: Metadata = {
+  title: "Résumé",
+  description: `Résumé of ${profile.name}. Experience, projects and skills.`,
+  alternates: { canonical: "/resume" },
+};
 
 const contacts = [
   [`mailto:${profile.email}`, profile.email],
@@ -35,43 +26,22 @@ const contacts = [
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section data-part="section" aria-labelledby={`${id}-title`} >
+    <section data-part="section" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="type-heading">{title}</h2>
       <div data-part="rows" className="mt-6 grid gap-8">{children}</div>
     </section>
   );
 }
 
-function Experience({ lens }: { lens: Lens }) {
-  return (
-    <Part id="experience" title="Experience">
-      {rolesInOrder.map((role) => (
-        <Entry key={role.id} title={role.title} org={role.org} dates={formatRange(role.start, role.end, "Present")} link={caseStudyFor(role.bullets)} proof={proofFor[role.id]}>
-          <Bullets owner={role.id} bullets={role.bullets} lens={lens} />
-        </Entry>
-      ))}
-    </Part>
-  );
-}
+const projectEntry = (p: Project) => (
+  <Entry key={p.id} title={p.title} dates={formatRange(p.start, p.end, "Present")} facts={p.stack} link={p.href} proof={proofFor[p.id]}>
+    <Bullets bullets={p.bullets} />
+  </Entry>
+);
 
-function Projects({ lens }: { lens: Lens }) {
+export default function ResumePage() {
   return (
-    <Part id="projects" title="Projects">
-      {orderProjects(lens).map((project) => (
-        <ReorderItem key={project.id} id={project.id} as="div">
-          <Entry title={project.title} dates={formatRange(project.start, project.end, "Present")} facts={project.stack} link={project.href} proof={proofFor[project.id]}>
-            <Bullets owner={project.id} bullets={project.bullets} lens={lens} />
-          </Entry>
-        </ReorderItem>
-      ))}
-    </Part>
-  );
-}
-
-export default async function ResumePage({ searchParams }: Props) {
-  const lens = readLens((await searchParams).lens);
-  return (
-    <div data-resume={lens}>
+    <div data-resume="">
       <PageHeader title={profile.name} lead={<p data-print="hide">{profile.role}</p>}>
         <ul data-part="contact" className="type-small flex flex-wrap items-center gap-x-6">
           <li>{profile.location}</li>
@@ -86,27 +56,28 @@ export default async function ResumePage({ searchParams }: Props) {
         </ul>
       </PageHeader>
       <Container className="pb-16 md:pb-24">
-        <div data-print="hide" className="mb-12 flex flex-wrap items-start justify-between gap-6">
-          <LensSwitch lens={lens} />
-        </div>
-        <div data-part="sheet" className="grid gap-12">
+        <div data-part="sheet" className="grid gap-14">
           <Part id="education" title="Education">
             {education.map((entry) => (
               <Entry key={entry.award} title={entry.award} school={entry.school} dates={entry.dates} />
             ))}
           </Part>
-          {sectionOrder[lens].map((part) => (
-            <ReorderItem key={part} id={part} as="div">
-              {part === "experience" ? <Experience lens={lens} /> : <Projects lens={lens} />}
-            </ReorderItem>
-          ))}
-          <Part id="skills" title="Skills">
+          <Part id="experience" title="Experience">
+            {roles.map((role) => (
+              <Entry key={role.id} title={role.title} org={role.org} dates={formatRange(role.start, role.end, "Present")} link={caseStudyFor(role.bullets)} proof={proofFor[role.id]}>
+                <Bullets bullets={role.bullets} />
+              </Entry>
+            ))}
+          </Part>
+          <Part id="projects" title="Projects">{projects.map(projectEntry)}</Part>
+          <Part id="open-source" title="Open source">{openSource.map(projectEntry)}</Part>
+          <Part id="skills" title="Technical skills">
             <dl data-part="skills" className="grid gap-3">
-              {orderSkills(lens).map((group) => (
-                <ReorderItem key={group.group} id={group.group} as="div" className={row}>
+              {skills.map((group) => (
+                <div key={group.group} className={row}>
                   <dt className={cx(railCell, "type-small text-trace")}>{group.group}</dt>
                   <dd className="leading-normal lg:col-span-9 lg:col-start-4">{group.items.join(", ")}</dd>
-                </ReorderItem>
+                </div>
               ))}
             </dl>
           </Part>

@@ -7,9 +7,9 @@ import { formatRange } from "@/lib/format";
 
 /** The line that sums up each role. The résumé has the rest. */
 const line: Record<string, string> = {
-  nvidia: "Built a retrieval assistant that drafts investigation reports from evidence.",
+  nvidia: "Built a RAG assistant that drafts evidence-backed investigation reports.",
   lyza: "Taught Python and computational thinking.",
-  azendian: "Designed data models and SQL pipelines for an education analytics platform.",
+  azendian: "Designed data models and SQL pipelines for all five Singapore polytechnics.",
 };
 
 const entries = [

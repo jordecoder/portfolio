@@ -33,7 +33,7 @@ const close = "py-8! md:py-10! lg:py-12!";
 
 /** The one thing to look at or try in each project. A project without one goes straight to the words. */
 const visuals: Partial<Record<WorkSlug, { id: string; title: string; body: ReactNode }>> = {
-  sentinel: { id: "cases", title: "See it stop the unsafe ones", body: <GuardExplorer /> },
+  sentinel: { id: "cases", title: "Try it on 33 test cases", body: <GuardExplorer /> },
   openquake: { id: "change", title: "The change", body: <OpenQuakeChange /> },
   internsearch: { id: "listings", title: "Every week so far", body: <WeeklyListings /> },
   "agentic-rag": { id: "ask", title: "Try the idea", body: <AskDemo /> },
@@ -87,21 +87,23 @@ export default async function CaseStudyPage({ params }: Props) {
         </Section>
       )}
 
-      <Section id="how" title="How it works" className={close}>
-        <div className="space-y-12 md:space-y-14">
-          {item.sections.map((s) => (
-            <div key={s.heading} data-reveal="words" className="grid gap-x-12 gap-y-3 lg:grid-cols-12">
-              <h3 className="type-subhead lg:col-span-4">{s.heading}</h3>
-              <div className="max-w-[62ch] space-y-4 lg:col-span-8">
-                {s.body.map((p) => <p key={p}>{p}</p>)}
+      {item.sections.length > 0 && (
+        <Section id="how" title="How it works" className={close}>
+          <div className="space-y-12 md:space-y-14">
+            {item.sections.map((s) => (
+              <div key={s.heading} data-reveal="words" className="grid gap-x-12 gap-y-3 lg:grid-cols-12">
+                <h3 className="type-subhead lg:col-span-4">{s.heading}</h3>
+                <div className="max-w-[62ch] space-y-4 lg:col-span-8">
+                  {s.body.map((p) => <p key={p}>{p}</p>)}
+                </div>
+                {diagrams[item.slug]?.[s.heading] && (
+                  <div className="mt-5 lg:col-span-12">{diagrams[item.slug]?.[s.heading]}</div>
+                )}
               </div>
-              {diagrams[item.slug]?.[s.heading] && (
-                <div className="mt-5 lg:col-span-12">{diagrams[item.slug]?.[s.heading]}</div>
-              )}
-            </div>
-          ))}
-        </div>
-      </Section>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Container className="pt-4 pb-16 md:pb-24">
         <Link

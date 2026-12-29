@@ -1,5 +1,5 @@
 import { claims, type Claim } from "@/content/claims";
-import { education, projects, skills as skillGroups } from "@/content/resume";
+import { education, openSource, projects, skills as skillGroups } from "@/content/resume";
 import { sourceById } from "@/content/sources";
 import { work, workBySlug } from "@/content/work";
 
@@ -279,7 +279,7 @@ const index: readonly Entry[] = claims.map((claim) => {
 /** Named on the résumé or in a case study's stack. Being listed is not evidence. */
 const listedNames: ReadonlyMap<string, string> = (() => {
   const map = new Map<string, string>();
-  for (const name of [...skillGroups.flatMap((g) => g.items), ...projects.flatMap((p) => p.stack.split(/,\s*/)), ...work.flatMap((w) => w.stack)]) {
+  for (const name of [...skillGroups.flatMap((g) => g.items), ...[...projects, ...openSource].flatMap((p) => p.stack.split(/,\s*/)), ...work.flatMap((w) => w.stack)]) {
     map.set(termByName.get(name.toLowerCase())?.name ?? name, name);
   }
   map.set("Degree", `${education[0].award}, ${education[0].dates.replace("Expected", "expected")}`);

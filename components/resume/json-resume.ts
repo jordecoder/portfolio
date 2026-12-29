@@ -1,6 +1,6 @@
 import { claimById } from "@/content/claims";
 import { profile } from "@/content/profile";
-import { education, projects, roles, skills, type Bullet } from "@/content/resume";
+import { education, openSource, projects, roles, skills, type Bullet } from "@/content/resume";
 import { sourceById } from "@/content/sources";
 import { proofFor } from "./proof";
 import { absolute, publicSite } from "./site-address";
@@ -71,7 +71,7 @@ export function jsonResume() {
         endDate: months.at(-1),
       };
     }),
-    projects: projects.map((project) => {
+    projects: [...projects, ...openSource].map((project) => {
       const proof = proofFor[project.id];
       return {
         name: project.title,

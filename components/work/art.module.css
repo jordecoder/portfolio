@@ -22,9 +22,9 @@
 .count { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1; font-weight: 650; font-stretch: 115%; letter-spacing: -0.03em;}
 .count::before { --count: 0; counter-reset: n var(--count); content: counter(n); }
 .cell, .caught { fill: var(--tone-1); }
-.cross, .crossLate { fill: none; stroke: var(--tone-3); stroke-width: 3.5; stroke-linecap: round; }
+.crossLate { fill: none; stroke: var(--tone-3); stroke-width: 3; stroke-linecap: round; }
 .guard { fill: var(--trace); opacity: 0; }
-@keyframes tally { from { --count: 21; } to { --count: 0; } }
+@keyframes tally { from { --count: var(--start); } to { --count: 0; } }
 @keyframes catch { from { fill: var(--bad); } 40% { scale: 0.86; } }
 @keyframes appear { from { opacity: 0; scale: 0.7; } }
 @keyframes pass { 0% { opacity: 0; translate: 0; } 10%, 88% { opacity: 1; } 100% { opacity: 0; translate: 508px 0; } }
@@ -74,6 +74,29 @@
 .block rect[data-head] { fill: var(--tone-3); }
 @keyframes join { from { translate: var(--from-x) var(--from-y); opacity: 0.55; } }
 
+/* AAGIS */
+.building { fill: var(--tone-1); }
+.building[data-tone="2"] { fill: var(--tone-2); }
+.building[data-tone="3"] { fill: var(--tone-3); }
+@keyframes tremble {
+  from { fill: var(--tone-1); }
+  20% { translate: 3px 0; fill: var(--tone-1); }
+  40% { translate: -3px 0; }
+  60% { translate: 2px 0; }
+  80% { translate: -1px 0; }
+}
+
+/* Oraphim */
+.land { fill: var(--tone-1); }
+.ship { fill: var(--tone-3); }
+.signal { fill: var(--tone-1); opacity: 0.55; }
+.found path { fill: var(--trace); }
+.halo { fill: var(--tone-2); opacity: 0.6; }
+.ping { fill: none; stroke: var(--trace); stroke-width: 2.5; opacity: 0; }
+.swath { fill: var(--tone-2); opacity: 0; }
+@keyframes orbit { 0% { opacity: 0; } 8%, 92% { opacity: 0.4; } 100% { opacity: 0; translate: 730px 0; } }
+@keyframes ping { from { scale: 0.5; opacity: 0.9; } to { scale: 1.8; opacity: 0; } }
+
 /* The players. */
 :is([data-play], [data-hold]) {
   & .count::before { animation: tally 1200ms linear 150ms both; }
@@ -88,6 +111,10 @@
   & .kept { animation: keep 460ms var(--ease-out) var(--d) both; }
   & .dropped { animation: drop 460ms var(--ease-out) var(--d) both; }
   & .tick { animation: pop 280ms var(--ease-out) 720ms both; }
+  & .building { animation: tremble 620ms var(--ease-out) var(--d) both; }
+  & .swath { animation: orbit 1950ms linear both; }
+  & .found { animation: pop 300ms var(--ease-out) var(--d) both; }
+  & .ping { animation: ping 900ms var(--ease-out) var(--d) both; }
   & .block { animation: join 760ms var(--ease-in-out) var(--d) both; }
 }
 [data-hold] :is(.count, .board *) { animation-play-state: paused; }

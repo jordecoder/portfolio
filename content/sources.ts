@@ -35,7 +35,7 @@ const list = [
   { id: "llama-pr", kind: "pull-request", title: "Pull request", detail: "Open and waiting for review. Not merged.", url: "https://github.com/run-llama/llama_index/pull/24538", ref: "run-llama/llama_index#24538", date: "2026-11-27" },
 
   { id: "sentinel-repo", kind: "repository", title: "Code", detail: "Team repository: code, tests, run evidence and a register of known limits.", url: SENT, ref: "sitwansuey/csc3104_sentinel" },
-  { id: "guard-results", kind: "document", title: "Test results", detail: "The table generated from the recorded run.", url: `${SENT_PIN}/docs/evaluation.md#guard-ablation`, ref: "docs/evaluation.md", date: "2026-11-17" },
+  { id: "guard-replay", kind: "document", title: "Replay results", detail: "Every planner and check level over the 74 replayed cases.", url: `${SENT_PIN}/docs/evaluation.md#recovery-decision-ablation-replay`, ref: "docs/evaluation.md", date: "2026-11-20" },
   { id: "guard-cases", kind: "data", title: "Test cases", detail: "Every case, its label and the reason expected from the Guard.", url: `${SENT_PIN}/data/experimentation/guard/v1/cases.json`, ref: "guard/v1/cases.json", date: "2026-11-04" },
   { id: "guard-commit", kind: "commit", title: "Commit", detail: "Adds the versioned cases and the script that scores them.", url: `${SENT}/commit/dcfdcb139d1e0f018ba71ef1ad33edbf926063d4`, ref: "dcfdcb1", date: "2026-11-04" },
   { id: "guard-readme", kind: "document", title: "Guard rules", detail: "Every rule and the reason code it returns.", url: `${SENT_PIN}/services/guard/README.md`, ref: "services/guard/README.md" },
@@ -48,6 +48,7 @@ const list = [
   { id: "intern-live", kind: "live", title: "Live site", detail: "The public dashboard. It refreshes after every pipeline run.", url: "https://jordecoder.github.io/internsearch/", ref: "jordecoder.github.io/internsearch" },
   { id: "intern-history", kind: "data", title: "Data history", detail: "One commit per refresh. The totals on this site are recounted from it.", url: `${INT}/commits/main/docs/jobs.json`, ref: "docs/jobs.json", date: "2026-12-29" },
   { id: "intern-sources", kind: "repository", title: "Connectors", detail: "One connector for each job site: 11 in all.", url: `${INT}/tree/main/backend/sources`, ref: "backend/sources" },
+  { id: "intern-agent", kind: "repository", title: "Agent code", detail: "The browser agent that pre-fills application forms.", url: `${INT}/tree/main/backend/agent`, ref: "backend/agent" },
   { id: "intern-tests", kind: "repository", title: "Tests", detail: "145 test functions in 20 files.", url: `${INT}/tree/main/backend/tests`, ref: "backend/tests" },
   { id: "intern-workflow", kind: "document", title: "Workflow", detail: "The GitHub Actions schedule that runs the pipeline.", url: `${INT}/blob/main/.github/workflows/job-monitor.yml`, ref: "job-monitor.yml" },
 

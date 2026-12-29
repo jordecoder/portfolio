@@ -20,7 +20,7 @@ npm run build && npm start
 | Address | What it is |
 | --- | --- |
 | `/` | Introduction, selected work, experience and repositories |
-| `/work/[slug]` | Six case studies |
+| `/work/[slug]` | Eight case studies |
 | `/resume` | The résumé |
 | `/resume.json`, `/llms.txt` | The same facts for machines |
 
@@ -48,7 +48,7 @@ To add a claim, add its sources first, then the claim, then its `id` to a projec
 
 ## Colour and motion
 
-Each project has one hue, set in `app/globals.css`. Every shade is worked out from it at a shared lightness and a low saturation, so the six colours stay quiet together. Put `data-hue="<project>"` on an element to use one.
+Each project has one hue, set in `app/globals.css`. Every shade is worked out from it at a shared lightness and a low saturation, so the colours stay quiet together. Put `data-hue="<project>"` on an element to use one.
 
 The project pictures are in `components/work/art.tsx`. They play once on scroll and again on hover. With reduced motion switched on, they stay still.
 

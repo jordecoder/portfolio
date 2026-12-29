@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import { ReorderItem } from "@/components/motion/reorder";
 import { cx } from "@/components/ui/cx";
 import { Mono } from "@/components/ui/mono";
 import { TextLink } from "@/components/ui/text-link";
-import type { Bullet, Lens } from "@/content/resume";
+import type { Bullet } from "@/content/resume";
 import { sourceById, type SourceId } from "@/content/sources";
 import { work } from "@/content/work";
-import { orderLines } from "./lens";
 
 /** Shared by every row: words in nine columns from the left edge, dates in three on the right. */
 export const row = "grid gap-x-6 lg:grid-cols-12 lg:items-baseline";
@@ -72,12 +70,10 @@ export function Entry({
   );
 }
 
-export function Bullets({ owner, bullets, lens }: { owner: string; bullets: readonly Bullet[]; lens: Lens }) {
+export function Bullets({ bullets }: { bullets: readonly Bullet[] }) {
   return (
     <ul data-part="bullets" className="mt-2 grid list-disc gap-y-1.5 pl-5 marker:text-tone-3">
-      {orderLines(owner, bullets, lens).map(({ id, bullet }) => (
-        <ReorderItem key={id} id={id} className="max-w-[72ch] pl-1">{bullet.text}</ReorderItem>
-      ))}
+      {bullets.map(({ text }) => <li key={text} className="max-w-[86ch] text-pretty pl-1">{text}</li>)}
     </ul>
   );
 }

@@ -3,7 +3,7 @@
 /*
  * Tokens. Components use these names only, never raw colours.
  * Every project colour shares one lightness and one low chroma, and only the hue changes,
- * so six colours sit together and none of them shouts.
+ * so the colours sit together and none of them shouts.
  */
 :root {
   color-scheme: light;
@@ -51,11 +51,13 @@
 /* Set data-hue to a project's slug and everything inside takes its colour. */
 :root, [data-hue] { --hue: 258; }
 [data-hue="sentinel"] { --hue: 258; }
+[data-hue="aagis"] { --hue: 352; }
+[data-hue="oraphim"] { --hue: 218; }
 [data-hue="openquake"] { --hue: 38; }
 [data-hue="internsearch"] { --hue: 160; }
 [data-hue="robot"] { --hue: 82; }
 [data-hue="agentic-rag"] { --hue: 308; }
-[data-hue="analytics-platform"] { --hue: 212; }
+[data-hue="analytics-platform"] { --hue: 122; }
 
 :root, [data-hue] {
   /* Text and links in the project's colour. */
