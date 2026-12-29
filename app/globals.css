@@ -13,13 +13,11 @@
   --ink-2: #5a5e66;
   --rule: #e2dfda;
   --control: #82807b;
-  --scrim: rgb(28 31 38 / 0.4);
   --on-trace: #ffffff;
 
   /* Emil Kowalski's curves, from the emil-design-eng skill. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 140ms;
   --dur-fast: 180ms;
   --dur-panel: 260ms;
@@ -34,7 +32,6 @@
     --ink-2: #aaaeb6;
     --rule: #30333a;
     --control: #7b808a;
-    --scrim: rgb(0 0 0 / 0.55);
     --on-trace: #1b1d21;
   }
 }
@@ -45,7 +42,6 @@
   --ink-2: #aaaeb6;
   --rule: #30333a;
   --control: #7b808a;
-  --scrim: rgb(0 0 0 / 0.55);
   --on-trace: #1b1d21;
 }
 
@@ -106,7 +102,6 @@
   --color-tone-3: var(--tone-3);
   --color-trace: var(--trace);
   --color-on-trace: var(--on-trace);
-  --color-scrim: var(--scrim);
   --color-transparent: transparent;
   --color-current: currentColor;
   --font-sans: var(--font-mona), system-ui, sans-serif;

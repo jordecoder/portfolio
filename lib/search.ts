@@ -364,10 +364,6 @@ const FLOOR = 0.25;
 /** A claim also has to reach this share of the best score. */
 const NEAR_BEST = 0.6;
 
-export function searchClaims(query: string, limit = claims.length): Match[] {
-  return score(rewrite(query).query).slice(0, limit);
-}
-
 export function answer(question: string): Answer {
   const { query, dropped, swapped } = rewrite(question);
   const retrieved = score(query);

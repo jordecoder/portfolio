@@ -22,7 +22,7 @@ export function HeaderLinks() {
               href={href}
               aria-current={current}
               className={cx(
-                "press type-small flex h-11 min-w-11 items-center justify-center rounded-full px-2 whitespace-nowrap max-sm:font-stretch-80% md:px-4",
+                "press type-small flex h-11 min-w-11 items-center justify-center rounded-full px-3 whitespace-nowrap md:px-4",
                 current
                   ? "bg-tint font-medium text-ink"
                   : "text-ink-2 fine-hover:bg-tint fine-hover:text-ink",
