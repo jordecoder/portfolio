@@ -249,9 +249,13 @@
 /* A picture leads. The words beside it travel less and follow. */
 [data-reveal="words"] { --wait: 70ms; }
 [data-reveal="words"][data-hidden] { translate: 0 10px; }
+/* A bar draws itself across from the left. */
+[data-reveal="bar"] { transform-origin: left; transition: scale 900ms var(--ease-out); }
+[data-reveal="bar"][data-hidden] { opacity: 1; translate: none; scale: 0 1; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { --wait: 0ms; transition: opacity var(--dur-panel) ease; }
   [data-reveal][data-hidden] { translate: none; }
+  [data-reveal="bar"], [data-reveal="bar"][data-hidden] { scale: none; transition: none; }
 }
 
 /* The introduction, once per visit to the page. The gaps shrink, so it reads as one wave. */

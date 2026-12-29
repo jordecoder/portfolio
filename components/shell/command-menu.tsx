@@ -17,7 +17,8 @@ const pages: (Item & { words: string })[] = [
   { key: "work", href: "/#work", label: "Selected work", words: "projects case studies" },
   { key: "ask", href: "/work/agentic-rag#ask", label: "Ask about my work", words: "question search evidence" },
   { key: "repositories", href: "/#repositories", label: "Repositories", words: "github code repos open source" },
-  { key: "experience", href: "/#experience", label: "Experience and education", words: "jobs roles internships degree school" },
+  { key: "experience", href: "/#experience", label: "Experience", words: "jobs roles internships work" },
+  { key: "education", href: "/#education", label: "Education", words: "degree diploma school university polytechnic" },
   { key: "resume", href: "/resume", label: "Résumé", words: "cv pdf print skills" },
   { key: "contact", href: "/#contact", label: "Contact", words: "email linkedin" },
 ];
