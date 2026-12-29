@@ -69,7 +69,6 @@ export function jsonResume() {
         ...study(entry.award),
         startDate: months.length > 1 ? months[0] : undefined,
         endDate: months.at(-1),
-        score: entry.note?.replace("GPA ", ""),
       };
     }),
     projects: projects.map((project) => {

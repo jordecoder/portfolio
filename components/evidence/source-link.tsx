@@ -6,14 +6,11 @@ import { sourceById, type Source, type SourceId } from "@/content/sources";
 export function SourceChips({
   ids,
   about,
-  newTab = false,
   className,
 }: {
   ids: readonly SourceId[];
   /** Names the subject for screen readers, because many links here say "Code" or "Tests". */
   about: string;
-  /** Only for /fit, where leaving the page would lose the pasted text. */
-  newTab?: boolean;
   className?: string;
 }) {
   const open = ids.map((id): Source => sourceById[id]).filter((s) => s.url);
@@ -25,13 +22,11 @@ export function SourceChips({
           <a
             href={s.url}
             title={s.detail}
-            target={newTab ? "_blank" : undefined}
-            rel={newTab ? "noopener" : undefined}
             className="press type-small inline-flex min-h-11 items-center gap-2 rounded-full bg-(--chip,var(--tint)) px-4 font-medium text-trace fine-hover:bg-tone-1 lg:pointer-fine:min-h-9 lg:pointer-fine:px-3.5"
           >
             <SourceIcon kind={s.kind} />
             {s.title}
-            <span className="sr-only">: {about}{newTab ? " (opens in a new tab)" : ""}</span>
+            <span className="sr-only">: {about}</span>
           </a>
         </li>
       ))}

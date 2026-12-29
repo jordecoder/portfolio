@@ -14,7 +14,7 @@ const line: Record<string, string> = {
 
 const entries = [
   ...roles.map((role) => ({ id: role.id, title: role.title, place: role.org, words: line[role.id], dates: formatRange(role.start, role.end), href: caseStudyFor(role.bullets) })),
-  ...education.map((e) => ({ id: e.award, title: e.award, place: e.school, words: e.note, dates: e.dates, href: undefined })),
+  ...education.map((e) => ({ id: e.award, title: e.award, place: e.school, words: undefined, dates: e.dates, href: undefined })),
 ];
 
 export function Experience() {
@@ -28,15 +28,14 @@ export function Experience() {
                 <h3 className="type-subhead">{e.title}</h3>
                 <p className="mt-0.5 text-trace">{e.place}</p>
               </div>
-              <p className="text-ink-2 lg:col-span-5">{e.words}</p>
-              <p className="type-small text-ink-2 lg:col-span-2 lg:text-right">{e.dates}</p>
+              {e.words ? <p className="text-ink-2 lg:col-span-5">{e.words}</p> : null}
+              <p className="type-small text-ink-2 lg:col-span-2 lg:col-start-11 lg:text-right">{e.dates}</p>
             </Row>
           </li>
         ))}
       </ul>
       <div className="mt-6 flex flex-wrap gap-3">
         <LinkButton href="/resume">Full résumé</LinkButton>
-        <LinkButton href="/jordan-goh-resume.pdf" look="soft" download>Download PDF</LinkButton>
       </div>
     </Section>
   );

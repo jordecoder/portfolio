@@ -1,5 +1,3 @@
-import { disclosure } from "./profile";
-
 /** A reader's angle on the same facts. Changes order and emphasis, never the facts. */
 export type Lens = "data" | "ai" | "software";
 export const lenses: { id: Lens; label: string }[] = [
@@ -16,10 +14,9 @@ export const education = [
   {
     school: "Singapore Institute of Technology and University of Glasgow",
     award: "Bachelor of Science (Honours) in Computing Science",
-    dates: "Expected April 2028",
-    note: disclosure.gpa ? "GPA 4.3 / 5.0" : undefined,
+    dates: "Expected Apr 2028",
   },
-  { school: "Temasek Polytechnic", award: "Diploma in Big Data & Analytics", dates: "Apr 2020 to Apr 2023", note: undefined },
+  { school: "Temasek Polytechnic", award: "Diploma in Big Data & Analytics", dates: "Apr 2020 to Apr 2023" },
 ] as const;
 
 export const roles: readonly Role[] = [
@@ -47,7 +44,16 @@ export const roles: readonly Role[] = [
 
 export const projects: readonly Project[] = [
   {
-    id: "sentinel", title: "Sentinel", stack: "Python, Ollama, Qwen3, Kubernetes, Docker, React", start: "2026-10", end: "present", href: "/work/sentinel",
+    id: "aagis", title: "AAGIS", stack: "Python, OpenQuake, LangGraph, AWS, Docker", start: "2026-10", end: "present",
+    bullets: [
+      { text: "Co-designing an AI agent for a client that turns earthquake questions into approved OpenQuake runs.", lens: ["ai", "data", "software"] },
+      { text: "Led the design of the team's AWS deployment: Claude Haiku on Bedrock, Fargate containers, RDS and S3.", lens: ["software", "ai", "data"] },
+      { text: "Modelled shaking for all 64,909 Koto buildings with Japanese soil data, then estimated damage to 20,648 timber buildings with published fragility curves, matching hand calculations.", lens: ["data", "ai", "software"] },
+      { text: "Audited the team's accuracy benchmark against seismograph records, fixing a wrong model choice and removing unsourced data.", lens: ["data", "ai", "software"] },
+    ],
+  },
+  {
+    id: "sentinel", title: "Sentinel", stack: "Python, Ollama, Qwen3, Kubernetes, Docker, React", start: "2026-10", end: "2026-12", href: "/work/sentinel",
     bullets: [
       { text: "Co-built an LLM-agent self-recovery system for Kubernetes. Its root-cause agent ranked the correct service first in 39 of 50 RCAEval fault cases.", lens: ["ai", "software", "data"], claim: "rca-39-of-50" },
       { text: "Owned the recovery Guard, which checks each proposed rollback, restart or scale action against live cluster state, trusted baselines and resource limits before anything runs.", lens: ["software", "ai", "data"], claim: "guard-zero-unsafe" },
@@ -57,7 +63,7 @@ export const projects: readonly Project[] = [
     ],
   },
   {
-    id: "internsearch", title: "InternSearch", stack: "Python, FastAPI, Claude API, Playwright, React, SQLite, GitHub Actions", start: "2026-06", end: "present", href: "/work/internsearch",
+    id: "internsearch", title: "InternSearch", stack: "Python, FastAPI, Claude API, Playwright, React, SQLite, GitHub Actions", start: "2026-06", end: "2026-12", href: "/work/internsearch",
     bullets: [
       { text: "Collected 3,986 deduplicated listings from 554 companies through connectors for REST API and HTML sources, with retries and rate limits.", lens: ["data", "software"], claim: "internsearch-volume" },
       { text: "Published fresh data on 185 consecutive days from an hourly GitHub Actions workflow.", lens: ["data", "software"], claim: "internsearch-uptime" },

@@ -7,7 +7,6 @@ import { cx } from "@/components/ui/cx";
 const links = [
   { href: "/#work", label: "Work", under: "/work" },
   { href: "/resume", label: "Résumé", under: "/resume" },
-  { href: "/fit", label: "Job fit", under: "/fit" },
 ];
 
 /** A client component only so that it can mark the page you are on. */

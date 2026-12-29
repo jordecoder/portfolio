@@ -21,8 +21,7 @@ npm run build && npm start
 | --- | --- |
 | `/` | Introduction, selected work, experience and repositories |
 | `/work/[slug]` | Six case studies |
-| `/resume` | The résumé, which prints on one A4 page |
-| `/fit` | Paste a job description and see which requirements my work covers. The text stays in the browser |
+| `/resume` | The résumé |
 | `/resume.json`, `/llms.txt` | The same facts for machines |
 
 ## Edit the content
@@ -31,23 +30,13 @@ All facts live in `content/`. Pages only display them, so change a fact there an
 
 | File | Holds |
 | --- | --- |
-| `profile.ts` | Name, links, headline, and `disclosure`, which keeps private details off every page |
+| `profile.ts` | Name, links and headline |
 | `sources.ts` | Every public item the site can link to |
 | `claims.ts` | Each result and the sources behind it |
 | `work.ts` | The case studies |
 | `resume.ts` | Education, roles, projects and skills |
 | `repos.ts` | The repositories shown, with fallback figures |
 | `data/` | The recorded figures behind the charts |
-
-The PDFs in `public/` do not update by themselves. They are saved prints of `/resume`, one for each order, so make them again after a change to the résumé:
-
-| File | Printed from |
-| --- | --- |
-| `jordan-goh-resume.pdf` | `/resume` (data engineering) |
-| `jordan-goh-resume-ai.pdf` | `/resume?lens=ai` |
-| `jordan-goh-resume-software.pdf` | `/resume?lens=software` |
-
-They link only to outside sources and email, never to this site, so a saved copy cannot point at an old address.
 
 ## How the results link to the work
 

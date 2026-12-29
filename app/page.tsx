@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Experience } from "@/components/home/experience";
-import { FitCallout } from "@/components/home/fit-callout";
 import { Hero } from "@/components/home/hero";
 import { Repositories } from "@/components/home/repositories";
 import { SelectedWork } from "@/components/home/selected-work";
@@ -15,7 +14,6 @@ export default function HomePage() {
       <SelectedWork />
       <Experience />
       <Repositories />
-      <FitCallout />
     </>
   );
 }

@@ -19,7 +19,6 @@ const pages: (Item & { words: string })[] = [
   { key: "repositories", href: "/#repositories", label: "Repositories", words: "github code repos open source" },
   { key: "experience", href: "/#experience", label: "Experience and education", words: "jobs roles internships degree school" },
   { key: "resume", href: "/resume", label: "Résumé", words: "cv pdf print skills" },
-  { key: "fit", href: "/fit", label: "Job fit", words: "job description requirements match" },
   { key: "contact", href: "/#contact", label: "Contact", words: "email linkedin" },
 ];
 

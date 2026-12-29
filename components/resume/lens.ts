@@ -10,11 +10,6 @@ export function lensHref(lens: Lens): string {
   return lens === "data" ? "/resume" : `/resume?lens=${lens}`;
 }
 
-/** Each lens has its own PDF, made from the page in that lens. */
-export function lensPdf(lens: Lens): string {
-  return lens === "data" ? "/jordan-goh-resume.pdf" : `/jordan-goh-resume-${lens}.pdf`;
-}
-
 export function lensLabel(lens: Lens): string {
   return lenses.find((entry) => entry.id === lens)?.label ?? "";
 }

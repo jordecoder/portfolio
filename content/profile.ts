@@ -1,12 +1,3 @@
-/**
- * What is public. Anything marked `false` is kept off every page, the PDF,
- * /resume.json and /llms.txt. Flip a flag to publish it.
- */
-export const disclosure = {
-  phone: false,
-  gpa: true,
-} as const;
-
 export const profile = {
   name: "Jordan Goh",
   role: "Data and AI engineer in training",

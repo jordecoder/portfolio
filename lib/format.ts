@@ -21,13 +21,12 @@ export function formatDate(iso: string, form: "long" | "short" = "long"): string
   return [day, monthName(month, form), year].filter(Boolean).join(" ");
 }
 
-/** "2026-02" and "2026-04" give "Feb to Apr 2026". "present" gives `present`, which is "now" unless told otherwise. */
+/** "2026-02" and "2026-04" give "Feb 2026 to Apr 2026", with the year at both ends so every range lines up. "present" gives `present`, which is "now" unless told otherwise. */
 export function formatRange(start: string, end: string, present = "now"): string {
   if (end === "present") return `${formatDate(start.slice(0, 7), "short")} to ${present}`;
   const a = parts(start);
   const b = parts(end);
   const last = formatDate(end.slice(0, 7), "short");
   if (a.year === b.year && a.month === b.month) return last;
-  const first = a.year === b.year ? monthName(a.month, "short") : formatDate(start.slice(0, 7), "short");
-  return `${first} to ${last}`;
+  return `${formatDate(start.slice(0, 7), "short")} to ${last}`;
 }

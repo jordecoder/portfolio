@@ -35,25 +35,6 @@ export type Answer = {
   reason?: "no-terms" | "no-match" | "too-weak";
 };
 
-export type FitStatus = "evidence" | "unlinked" | "none";
-export type FitMark = { start: number; end: number; status: FitStatus };
-export type FitRow = {
-  requirement: string;
-  status: FitStatus;
-  matches: readonly Match[];
-  /** Named in the requirement and listed on my résumé or a case study, with no public link. */
-  skills: readonly string[];
-  /** Named in the requirement and backed by one of `matches`. */
-  covered: readonly string[];
-  /** Named in the requirement and found nowhere. */
-  missing: readonly string[];
-  /** Has evidence, but not for everything the line asks for. */
-  partial: boolean;
-  /** Where each term sits in the requirement. */
-  marks: readonly FitMark[];
-};
-export type JobReading = { requirements: readonly string[]; leftOut: readonly string[]; cut: boolean };
-
 /* ---------------------------------------------------------------- Terms */
 
 type Term = {
@@ -253,7 +234,7 @@ function buildFinder(withAsk: boolean) {
     return hits.filter((h) => h.names.length > 0).sort((a, b) => a.start - b.start);
   };
 }
-const findInJob = buildFinder(false);
+const findTerms = buildFinder(false);
 const findInQuestion = buildFinder(true);
 
 const wordsIn = (s: string) => s.toLowerCase().match(/[a-z0-9]+(?:['’.-][a-z0-9]+)*/g) ?? [];
@@ -286,7 +267,7 @@ const index: readonly Entry[] = claims.map((claim) => {
     // Each further skill under the same broad term adds a little, which settles ties.
     for (const broad of termByName.get(skill.toLowerCase())?.broader ?? []) add(broad, Math.min(0.95, Math.max(0.89, strength.get(broad) ?? 0) + 0.01));
   }
-  for (const hit of findInJob(`${claim.text} ${claim.short}`)) for (const name of hit.names) add(name, 0.8);
+  for (const hit of findTerms(`${claim.text} ${claim.short}`)) for (const name of hit.names) add(name, 0.8);
   // The sources themselves are commits and pull requests, so they are evidence of using them.
   if (from.some((s) => s.kind === "pull-request")) add("Pull requests", 0.9);
   if (from.some((s) => s.kind === "pull-request" || s.kind === "commit")) add("Git", 0.9);
@@ -405,211 +386,4 @@ export function answer(question: string): Answer {
     listed: missing.filter((q) => q.term && listedAs(q.term).length > 0).map((q) => q.label),
     reason: kept.length > 0 ? undefined : query.length === 0 ? "no-terms" : retrieved.length === 0 ? "no-match" : "too-weak",
   };
-}
-
-/* ---------------------------------------------------------------- Job fit: finding the requirements */
-
-const bullet = /^\s*(?:[•●◦▪■‣⁃∙·*–—-]|o(?=\s)|\(?\d{1,2}[.)])\s+/;
-const skipHeading = /^(?:about (?:us|our)\b|who we are|our (?:company|story|culture|values|mission)|company (?:overview|description)|benefits|perks|what we offer|what you(?:'|’)?ll get|what(?:'|’)s in it for you|why (?:join|work)|compensation|salary|pay\b|how to apply|application process|to apply|equal opportunit|diversity|location|working hours|privacy|disclaimer|additional information|hiring process|interview process)/i;
-const useHeading = /(?:requirement|qualification|responsibilit|what you(?:'|’)?ll (?:do|bring|need|work)|what you (?:will|bring|need|have)|about you|who you are|you (?:have|will|bring|are)|must have|nice to have|good to have|bonus|preferred|desired|skills|your (?:role|profile|background|impact)|the role|the job|duties|tech(?:nology|nical)? stack|key (?:tasks|duties)|we(?:'|’)?re looking for|we are looking for|job description|job scope|experience)/i;
-const inlineHeading = /^(?:(?:key|main|minimum|basic|core|preferred|required|technical|job) )?(?:requirements?|qualifications?|responsibilities|skills|must[- ]haves?|nice[- ]to[- ]haves?|good[- ]to[- ]haves?|tech stack)\s*:\s*(?=\S)/i;
-const cue = /\b(?:experience|experienced|knowledge|understanding|proficien\w*|familiar\w*|ability|able to|skills?|must|requires?|required|degree|diploma|responsible|you will|you(?:'|’)ll|you have|you(?:'|’)ve|you are|you(?:'|’)re|you can|comfortable|fluent|fluency|background in|track record|willing|passionate|eager|pursuing|looking for)\b/i;
-const abbreviations = /\b(?:e\.g|i\.e|etc|vs|approx|incl|b\.sc|m\.sc|ph\.d|b\.s|m\.s|no|sr|jr)\./gi;
-
-const MAX_CHARS = 40_000;
-const MAX_REQUIREMENTS = 60;
-const HELD = "\u0001";
-
-/** Splits prose into sentences without breaking on "e.g." or "Node.js". */
-function sentences(text: string): string[] {
-  return text
-    .replace(abbreviations, (m) => m.replaceAll(".", HELD))
-    .split(/(?<=[.!?])\s+(?=["'“(]?[A-Z0-9])|;\s+/)
-    .map((s) => s.replaceAll(HELD, ".").trim())
-    .filter(Boolean);
-}
-
-const isStrong = (name: string) => weightOf(name) === 1 && !termByName.get(name.toLowerCase())?.condition;
-const strong = (text: string) => findInJob(text).filter((h) => h.names.some(isStrong)).length;
-const namesSkill = (text: string) => findInJob(text).some((h) => h.names.some((n) => !termByName.get(n.toLowerCase())?.condition));
-const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
-
-/** Picks out the lines that ask for something, and keeps the rest so the page can show what it skipped. */
-export function readJob(jobDescription: string): JobReading {
-  const requirements: string[] = [];
-  const leftOut: string[] = [];
-  const seen = new Set<string>();
-  const take = (s: string) => {
-    const clean = s.replace(/\s+/g, " ").trim();
-    const key = clean.toLowerCase().replace(/[^a-z0-9+#]+/g, " ").trim();
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    requirements.push(clean);
-  };
-
-  // Stop at a line break, so the last line isn't half a requirement.
-  const readable = jobDescription.length > MAX_CHARS ? jobDescription.slice(0, MAX_CHARS).replace(/\n[^\n]*$/, "") : jobDescription;
-  const text = readable.replace(/\r\n?/g, "\n").replace(/[\u00a0\t]/g, " ").replace(/[\u200b\ufeff\u0001]/g, "");
-  // Some sites paste every bullet on one line.
-  const lines = text.replace(/\s+([•●▪‣])\s*/g, "\n$1 ").split("\n").map((l) => l.trim()).filter(Boolean);
-  let section: "use" | "skip" | "unknown" = "unknown";
-
-  lines.forEach((line, i) => {
-    const isBullet = bullet.test(line);
-    const body = line.replace(bullet, "").replace(/^#+\s*/, "").replace(/\*\*/g, "").trim();
-    if (!body) return;
-
-    if (!isBullet && wordCount(body) <= 8 && !/[.!?;,]$/.test(body)) {
-      const bare = body.replace(/:$/, "");
-      const isUse = useHeading.test(bare) && strong(bare) === 0;
-      const isSkip = skipHeading.test(bare);
-      if (isSkip || isUse || body.endsWith(":") || (i === 0 && lines.length > 1 && strong(body) < 2)) {
-        section = isSkip ? "skip" : isUse ? "use" : "unknown";
-        leftOut.push(body);
-        return;
-      }
-    }
-    if (section === "skip") {
-      // Adverts often drop back into requirements without a new heading.
-      if (!isBullet && cue.test(body) && strong(body) > 0) section = "unknown";
-      else {
-        leftOut.push(body);
-        return;
-      }
-    }
-    const rest = body.replace(inlineHeading, "");
-    if (isBullet) {
-      if (section === "use" || strong(rest) > 0 || cue.test(rest)) take(rest);
-      else leftOut.push(rest);
-      return;
-    }
-    for (const s of sentences(rest)) {
-      const asks = cue.test(s) && wordCount(s) > 3 && (section === "use" || namesSkill(s) || yearsPattern.test(s));
-      if (strong(s) > 0 || asks) take(s);
-      else leftOut.push(s);
-    }
-  });
-
-  return {
-    requirements: requirements.slice(0, MAX_REQUIREMENTS),
-    leftOut,
-    cut: jobDescription.length > MAX_CHARS || requirements.length > MAX_REQUIREMENTS,
-  };
-}
-
-/* ---------------------------------------------------------------- Job fit: matching */
-
-const yearsPattern = /\b(?:\d{1,2}\s*(?:\+|(?:-|–|to)\s*\d{1,2}\+?)?|one|two|three|four|five|six|seven|eight|ten)\+?\s*(?:or more\s+)?(?:years?|yrs?)\b/i;
-const notNames = new Set("AND OR NOT THE IT US UK SG EU HR CV CEO CTO PM KPI KPIs OKR OKRs ASAP NA TBC FAQ USA APAC ASEAN GPA PR UX UI R&D SaaS MNC SME SMEs LinkedIn YouTube".split(" "));
-
-/** Names the list doesn't know, such as "ClickHouse" or "PCI-DSS", still have to show up as gaps. */
-function unknownNames(text: string, hits: readonly Hit[]): Hit[] {
-  const found: Hit[] = [];
-  for (const m of text.matchAll(/(?<![\w.])(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|[A-Za-z][A-Za-z0-9]*(?:[.+#][A-Za-z0-9]+)*[+#]*)(?!\w)/g)) {
-    const [word, start] = [m[0], m.index];
-    const end = start + word.length;
-    if (notNames.has(word) || word.length < 2 || [...hits, ...found].some((h) => start < h.end && end > h.start)) continue;
-    const camel = /^[A-Za-z]*[a-z][A-Z]/.test(word);
-    const acronym = /^[A-Z][A-Z0-9-]{1,9}$/.test(word) && text !== text.toUpperCase();
-    const inList = hits.length > 0 && /^[A-Z][a-z]/.test(word) && /(?:[,/(]\s*|[,/(][^.,]{0,24}\b(?:and|or)\s+)$/.test(text.slice(0, start)) && /^\s*(?:[,/).;]|$|and\b|or\b)/.test(text.slice(end));
-    if (camel || acronym || inList) found.push({ start, end, names: [word], text: word });
-  }
-  return found;
-}
-
-/**
- * Groups what a line asks for. "Java, Go or Python" is one ask that any of the
- * three meets. "Java, Go and Python" is three.
- */
-function asksIn(text: string, hits: readonly Hit[]): Hit[][] {
-  const runs: { hits: Hit[]; either: boolean }[] = [];
-  hits.forEach((hit, i) => {
-    const run = runs.at(-1);
-    const before = i > 0 ? text.slice(hits[i - 1].end, hit.start).toLowerCase() : "";
-    const example = /\b(?:such as|e\.g|for example|like)\b/.test(before);
-    const either = /\bor\b|\//.test(before);
-    const both = /\band\b/.test(before) && !either;
-    const other = wordsIn(before).filter((w) => !["or", "and", "a", "an", "any", "the", "other", "another", "similar", "equivalent", "modern", "such", "as", "e.g", "for", "example", "like"].includes(w));
-    if (run && !both && !/[.;:]\s/.test(before.replace("e.g.", "")) && other.length <= 1) {
-      run.hits.push(hit);
-      run.either ||= either || example;
-    } else runs.push({ hits: [hit], either: false });
-  });
-  return runs.flatMap((r) => (r.either ? [r.hits] : r.hits.map((h) => [h])));
-}
-
-function matchOne(requirement: string): FitRow {
-  const open = index.filter((e) => e.isPublic);
-  const statusOf = (name: string): FitStatus =>
-    open.some((e) => e.terms.has(name)) ? "evidence" : listedAs(name).length > 0 || index.some((e) => e.terms.has(name)) ? "unlinked" : "none";
-  const bestOf = (names: readonly string[]): FitStatus => {
-    const all = names.map(statusOf);
-    return all.includes("evidence") ? "evidence" : all.includes("unlinked") ? "unlinked" : "none";
-  };
-  const weigh = (list: readonly string[]) => list.reduce((sum, n) => sum + weightOf(n), 0);
-
-  const known = findInJob(requirement);
-  const hits = [...known, ...unknownNames(requirement, known)].sort((a, b) => a.start - b.start);
-  const years = [...requirement.matchAll(new RegExp(yearsPattern, "gi"))].map((m): Hit => ({ start: m.index, end: m.index + m[0].length, names: [], text: m[0].trim() }));
-
-  // Each ask counts once, so naming a skill twice doesn't count twice.
-  const asks = new Map<string, { status: FitStatus; weight: number }>();
-  for (const group of asksIn(requirement, hits)) {
-    const names = [...new Set(group.flatMap((h) => h.names))];
-    asks.set(names.toSorted().join("|"), { status: bestOf(names), weight: Math.max(...names.map(weightOf)) });
-  }
-  for (const y of years) asks.set(y.text, { status: "none", weight: 1 });
-  const share = (wanted: readonly FitStatus[]) => {
-    const all = [...asks.values()];
-    return all.filter((a) => wanted.includes(a.status)).reduce((sum, a) => sum + a.weight, 0) / (all.reduce((sum, a) => sum + a.weight, 0) || 1);
-  };
-
-  const names = [...new Set(hits.flatMap((h) => h.names))];
-  const covered = names.filter((n) => statusOf(n) === "evidence");
-  const unlinked = names.filter((n) => statusOf(n) === "unlinked");
-  const hasUnlinkedAsk = [...asks.values()].some((a) => a.status === "unlinked");
-  const status: FitStatus = share(["evidence"]) >= 0.5 ? "evidence" : hasUnlinkedAsk && share(["evidence", "unlinked"]) >= 0.5 ? "unlinked" : "none";
-
-  // The fewest claims that cover every covered term, strongest first.
-  const fewest = (pool: readonly Entry[], wanted: readonly string[]): Match[] => {
-    const picked: Match[] = [];
-    let left = [...wanted];
-    while (left.length > 0 && picked.length < 3) {
-      const best = pool
-        .filter((e) => !picked.some((m) => m.claim.id === e.claim.id))
-        .map((e) => ({ e, gain: left.reduce((sum, n) => sum + (e.terms.get(n) ?? 0) * weightOf(n), 0) }))
-        .sort((a, b) => b.gain - a.gain)[0];
-      if (!best || best.gain === 0) break;
-      const terms = wanted.filter((n) => best.e.terms.has(n));
-      picked.push({ claim: best.e.claim, score: round(weigh(terms) / weigh(names)), terms });
-      left = left.filter((n) => !best.e.terms.has(n));
-    }
-    return picked;
-  };
-  // Claims with nothing public behind them. There are few, so show each one that fits.
-  const byClaimOnly = unlinked.filter((n) => listedAs(n).length === 0);
-  const unproven = index
-    .filter((e) => !e.isPublic)
-    .map((e) => ({ claim: e.claim, terms: byClaimOnly.filter((n) => e.terms.has(n)) }))
-    .filter((m) => m.terms.length > 0)
-    .map((m): Match => ({ ...m, score: round(weigh(m.terms) / weigh(names)) }));
-
-  // Gaps keep the advert's own words.
-  const gaps = hits.filter((h) => bestOf(h.names) === "none");
-  const missing = new Map([...gaps, ...years].map((h) => [h.text.toLowerCase(), h.text]));
-
-  return {
-    requirement,
-    status,
-    matches: covered.length > 0 ? fewest(open, covered) : unproven,
-    skills: [...new Set(unlinked.flatMap((n) => (listedAs(n).length > 0 ? listedAs(n) : [n])))],
-    covered,
-    missing: [...missing.values()],
-    partial: status === "evidence" && [...asks.values()].some((a) => a.status !== "evidence" && a.weight === 1),
-    marks: [...hits, ...years].map((h) => ({ start: h.start, end: h.end, status: bestOf(h.names) })).sort((a, b) => a.start - b.start),
-  };
-}
-
-export function matchRequirements(jobDescription: string): FitRow[] {
-  return readJob(jobDescription).requirements.map(matchOne);
 }

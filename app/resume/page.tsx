@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ReorderItem } from "@/components/motion/reorder";
 import { Bullets, Entry, railCell, row } from "@/components/resume/entry";
-import { lensLabel, lensPdf, orderProjects, orderSkills, readLens, rolesInOrder, sectionOrder } from "@/components/resume/lens";
+import { lensLabel, orderProjects, orderSkills, readLens, rolesInOrder, sectionOrder } from "@/components/resume/lens";
 import { LensSwitch } from "@/components/resume/lens-switch";
-import { PrintButton } from "@/components/resume/print-button";
 import { publicSite } from "@/components/resume/site-address";
 import { caseStudyFor, proofFor } from "@/components/resume/proof";
-import { LinkButton } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { cx } from "@/components/ui/cx";
 import { PageHeader } from "@/components/ui/section";
@@ -90,15 +88,11 @@ export default async function ResumePage({ searchParams }: Props) {
       <Container className="pb-16 md:pb-24">
         <div data-print="hide" className="mb-12 flex flex-wrap items-start justify-between gap-6">
           <LensSwitch lens={lens} />
-          <div className="flex flex-wrap gap-3">
-            <LinkButton href={lensPdf(lens)} download>Download PDF</LinkButton>
-            <PrintButton />
-          </div>
         </div>
         <div data-part="sheet" className="grid gap-12">
           <Part id="education" title="Education">
             {education.map((entry) => (
-              <Entry key={entry.award} title={entry.award} school={entry.school} dates={entry.dates} facts={entry.note} />
+              <Entry key={entry.award} title={entry.award} school={entry.school} dates={entry.dates} />
             ))}
           </Part>
           {sectionOrder[lens].map((part) => (

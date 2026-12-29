@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 const pages = [
   { href: "/", title: "Home", about: "Who I am and what I have built." },
   { href: "/#work", title: "Selected work", about: "The projects to read first." },
-  { href: "/resume", title: "Résumé", about: "The full résumé, ready to print." },
-  { href: "/fit", title: "Job fit", about: "Paste a job description and see which requirements my work covers." },
+  { href: "/resume", title: "Résumé", about: "Education, experience, projects and skills." },
 ];
 
 function PageList({ id, title, tone, rows }: {

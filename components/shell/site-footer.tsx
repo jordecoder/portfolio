@@ -18,7 +18,7 @@ export function SiteFooter() {
             <CopyEmail email={profile.email} />
             <LinkButton href={profile.linkedin} look="line">LinkedIn</LinkButton>
             <LinkButton href={profile.github} look="line">GitHub</LinkButton>
-            <LinkButton href="/jordan-goh-resume.pdf" look="line" download>Résumé PDF</LinkButton>
+            <LinkButton href="/resume" look="line">Résumé</LinkButton>
           </div>
         </section>
         <p className="type-small mt-14 text-ink-2">{profile.name}, {profile.location}</p>
