@@ -10,7 +10,7 @@ const person = {
   "@id": `${siteUrl}/#person`,
   name: profile.name,
   url: siteUrl,
-  description: profile.headline,
+  description: profile.intro,
   email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressCountry: "SG", addressLocality: profile.location },
   sameAs: [profile.github, profile.linkedin],

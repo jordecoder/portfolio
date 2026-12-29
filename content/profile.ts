@@ -1,14 +1,15 @@
 export const profile = {
   name: "Jordan Goh",
-  role: "Data and AI engineer in training",
+  role: "DevOps and AI engineer in training",
   location: "Singapore",
   email: "jordangohjk@gmail.com",
   github: "https://github.com/jordecoder",
   githubUser: "jordecoder",
   linkedin: "https://linkedin.com/in/jordangohjk",
-  headline: "I build data and AI systems that show their work.",
+  headline: "DevOps and AI engineering",
+  tagline: "I build AI systems and keep them running.",
   intro:
-    "I'm a Computing Science undergraduate in Singapore. I work on data pipelines, AI agents and the tests that check them.",
+    "I build AI systems and keep them running: agents, Kubernetes recovery, cloud design and automated pipelines. I'm a Computing Science undergraduate in Singapore.",
   graduation: "April 2028",
 } as const;
 

@@ -8,14 +8,14 @@ export const shareSize = { width: 1200, height: 630 };
 
 /** Light tokens from app/globals.css, as hex because an image can't read CSS variables: tint, three tones, text. */
 const tones: Record<WorkSlug, readonly [string, string, string, string, string]> = {
-  sentinel: ["#ebf1fa", "#ccdaf0", "#9fb8db", "#6382af", "#3a567f"],
-  openquake: ["#faeeea", "#eed2c9", "#d8aa9b", "#a9705e", "#794636"],
-  internsearch: ["#e9f4ee", "#c7e0d1", "#96c2a9", "#548f70", "#2a6247"],
-  robot: ["#f6f0e7", "#e4d7c0", "#c9b38c", "#987c48", "#6a511e"],
-  "agentic-rag": ["#f3eef8", "#dfd4eb", "#c0acd3", "#8d74a4", "#614a75"],
-  "analytics-platform": ["#eff2e8", "#d5ddc5", "#afbc93", "#788852", "#4e5c2a"],
-  aagis: ["#f9edf2", "#ecd0db", "#d4a7ba", "#a56d85", "#75435a"],
-  oraphim: ["#e7f3f7", "#c1dfe8", "#8cbfcf", "#438c9f", "#125f71"],
+  sentinel: ["#e2ebf8", "#c4d5ee", "#9fb8db", "#6382af", "#3a567f"],
+  openquake: ["#f7e6e1", "#eccbc1", "#d8aa9b", "#a9705e", "#794636"],
+  internsearch: ["#e0efe6", "#bedccb", "#96c2a9", "#548f70", "#2a6247"],
+  robot: ["#f1eadc", "#e1d2b7", "#c9b38c", "#987c48", "#6a511e"],
+  "agentic-rag": ["#eee7f5", "#dbcde8", "#c0acd3", "#8d74a4", "#614a75"],
+  "analytics-platform": ["#e8edde", "#cfd8bb", "#afbc93", "#788852", "#4e5c2a"],
+  aagis: ["#f6e5ec", "#eac9d6", "#d4a7ba", "#a56d85", "#75435a"],
+  oraphim: ["#ddeef3", "#b7dbe5", "#8cbfcf", "#438c9f", "#125f71"],
 };
 const ink = "#24262b";
 

@@ -25,13 +25,13 @@ const commit = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${profile.name}: data and AI engineering`, template: `%s | ${profile.name}` },
+  title: { default: `${profile.name}: ${profile.headline}`, template: `%s | ${profile.name}` },
   description: profile.intro,
   openGraph: { type: "website", siteName: profile.name, locale: "en_GB" },
 };
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
+    { media: "(prefers-color-scheme: light)", color: "#f9f7f3" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1d21" },
   ],
 };

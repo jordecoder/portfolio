@@ -28,7 +28,7 @@ export function GET() {
   const lines = [
     `# ${profile.name}`,
     "",
-    `> ${profile.headline} ${profile.intro}`,
+    `> ${profile.headline}. ${profile.intro}`,
     "",
     "## Pages",
     "",

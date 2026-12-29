@@ -106,9 +106,10 @@ const known: readonly Term[] = [
   { name: "React", forms: ["react", "react.js", "reactjs"], broader: ["Frontend"] },
 
   // Infrastructure
-  { name: "Kubernetes", forms: ["kubernetes", "k8s", "container orchestration"], ask: ["cluster"] },
-  { name: "CI/CD", forms: ["ci/cd", "ci cd", "cicd", "continuous integration", "continuous delivery", "continuous deployment", "ci/cd pipeline", "ci pipeline", "build pipeline", "deployment pipeline"] },
-  { name: "GitHub Actions", forms: ["github actions"], broader: ["CI/CD", "Automation"] },
+  { name: "DevOps", forms: ["devops", "dev ops", "platform engineering"] },
+  { name: "Kubernetes", forms: ["kubernetes", "k8s", "container orchestration"], ask: ["cluster"], broader: ["DevOps"] },
+  { name: "CI/CD", forms: ["ci/cd", "ci cd", "cicd", "continuous integration", "continuous delivery", "continuous deployment", "ci/cd pipeline", "ci pipeline", "build pipeline", "deployment pipeline"], broader: ["DevOps"] },
+  { name: "GitHub Actions", forms: ["github actions"], broader: ["CI/CD", "Automation", "DevOps"] },
   { name: "Automation", forms: ["automation", "automate", "automating", "workflow automation", "scheduled job", "job scheduling", "cron"], ask: ["automated", "automatic", "automatically", "schedule", "scheduled", "hourly", "every hour", "every day"] },
   { name: "Reliability", forms: ["reliability", "uptime", "site reliability", "site reliability engineering"], cased: /(?<!\w)SRE(?!\w)/g, ask: ["reliable", "reliably"] },
   { name: "Observability", forms: ["observability", "monitoring", "monitoring and alerting"], ask: ["monitor"] },

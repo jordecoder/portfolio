@@ -7,11 +7,12 @@
  */
 :root {
   color-scheme: light;
-  --page: #fbfbfc;
+  /* Warm paper rather than white, light enough for the project colours to sit on. */
+  --page: #f9f7f3;
   --ink: #24262b;
   --ink-2: #5a5e66;
-  --rule: #e4e5e8;
-  --control: #82868e;
+  --rule: #e2dfda;
+  --control: #82807b;
   --scrim: rgb(28 31 38 / 0.4);
   --on-trace: #ffffff;
 
@@ -63,9 +64,9 @@
   /* Text and links in the project's colour. */
   --trace: light-dark(oklch(0.45 0.075 var(--hue)), oklch(0.83 0.055 var(--hue)));
   /* From the panel behind a picture up to its strongest shape. */
-  --tint: light-dark(oklch(0.957 0.014 var(--hue)), oklch(0.268 0.018 var(--hue)));
-  --tint-2: light-dark(oklch(0.932 0.022 var(--hue)), oklch(0.305 0.024 var(--hue)));
-  --tone-1: light-dark(oklch(0.885 0.034 var(--hue)), oklch(0.365 0.032 var(--hue)));
+  --tint: light-dark(oklch(0.938 0.02 var(--hue)), oklch(0.268 0.018 var(--hue)));
+  --tint-2: light-dark(oklch(0.912 0.028 var(--hue)), oklch(0.305 0.024 var(--hue)));
+  --tone-1: light-dark(oklch(0.868 0.04 var(--hue)), oklch(0.365 0.032 var(--hue)));
   --tone-2: light-dark(oklch(0.775 0.058 var(--hue)), oklch(0.51 0.048 var(--hue)));
   --tone-3: light-dark(oklch(0.6 0.078 var(--hue)), oklch(0.69 0.068 var(--hue)));
   --bad: light-dark(oklch(0.64 0.115 28), oklch(0.68 0.11 28));
