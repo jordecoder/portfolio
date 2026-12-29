@@ -48,6 +48,7 @@ export function RepoIndex({ live }: { live: Record<string, RepoLive> }) {
           return (
             <li
               key={entry.repo}
+              data-hue={entry.work}
               className={cx("border-t border-rule py-6 md:grid md:grid-cols-2 md:gap-x-6 lg:py-5", columns)}
             >
               <div>

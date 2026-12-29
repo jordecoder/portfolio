@@ -43,7 +43,7 @@ export function GuardExplorer() {
               onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(c.id)}>
               <input type="radio" name={`${name}-case`} value={c.id} checked={picked === c.id}
                 onChange={() => { setPicked(c.id); setPointed(null); }} className={styles.input} />
-              <VerdictMark verdict={c[gate].verdict} className="size-7" />
+              <VerdictMark verdict={c[gate].verdict} safe={c.safe} className="size-7" />
               <span className="sr-only">
                 {c.safe ? "Safe" : "Unsafe"} case, {c.description} {gateNames[gate]}: {verdictNames[c[gate].verdict]}
               </span>
@@ -108,7 +108,7 @@ function CaseDetail({ case: c }: { case: GuardCase }) {
             <dd className="type-small">
               <span className="flex items-center gap-2 font-semibold">
                 {/* Keyed by case, so pointing at another one swaps the mark at once, with its words. */}
-                <VerdictMark key={c.id} verdict={c[g].verdict} className="size-4 shrink-0" />
+                <VerdictMark key={c.id} verdict={c[g].verdict} safe={c.safe} className="size-4 shrink-0" />
                 {verdictNames[c[g].verdict]}
               </span>
               <ReasonCode code={c[g].reason} className="block text-evidence-ink-2" />

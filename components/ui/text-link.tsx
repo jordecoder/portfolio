@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cx } from "./cx";
 import { isPage } from "./href";
 
-/** plain = ink, for navigation, email and the PDF. evidence = cobalt, for sources and case studies. */
+/** plain = ink, for navigation, email and the PDF. evidence = the project's colour, for sources and case studies. */
 export function TextLink({
   href,
   tone = "plain",

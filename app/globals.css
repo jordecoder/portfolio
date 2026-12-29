@@ -2,7 +2,7 @@
 
 /*
  * Tokens. Components use these names only, never raw hex.
- * White carries claims, sand carries evidence, cobalt is the thread between them.
+ * White carries claims, a tinted panel carries evidence, and each project has a colour of its own.
  */
 :root {
   color-scheme: light;
@@ -17,6 +17,9 @@
   --trace-soft: #e6ecfb;
   --on-trace: #ffffff;
   --absent: #8a5a00;
+  --bad: light-dark(#d22d12, #ff7a5c);
+  --good: light-dark(#0b8a62, #4fd1a5);
+  --solid: #2456e6;
   --scrim: rgb(35 38 43 / 0.45);
 
   /* Emil Kowalski's curves, from the emil-design-eng skill. */
@@ -59,6 +62,55 @@
   --on-trace: #1a1d21;
   --absent: #e2b765;
   --scrim: rgb(0 0 0 / 0.55);
+}
+
+/*
+ * One colour per project, like the lines on a transit map. Set data-hue to a project's slug and
+ * everything inside takes its colour: links, lines, evidence panels and charts.
+ */
+[data-hue] {
+  --evidence-ink-2: light-dark(#50555d, #bfc2c7);
+}
+[data-hue="openquake"] {
+  --trace: light-dark(#c2330f, #ff9e80);
+  --evidence: light-dark(#ffe7dd, #43291f);
+  --solid: #c5340f;
+}
+[data-hue="sentinel"] {
+  --trace: light-dark(#1f4fd8, #a3bcff);
+  --evidence: light-dark(#e3ebff, #28324f);
+  --solid: #2456e6;
+}
+[data-hue="internsearch"] {
+  --trace: light-dark(#08704f, #6fdcb3);
+  --evidence: light-dark(#d9f4e7, #1d3c33);
+  --solid: #087a56;
+}
+[data-hue="robot"] {
+  --trace: light-dark(#b01e6b, #ff9fcd);
+  --evidence: light-dark(#ffe4f1, #43263a);
+  --solid: #c0246f;
+}
+[data-hue="agentic-rag"] {
+  --trace: light-dark(#6a37c8, #c6acff);
+  --evidence: light-dark(#eee6ff, #352b52);
+  --solid: #7440d6;
+}
+[data-hue="analytics-platform"] {
+  --trace: light-dark(#07688c, #7ccff0);
+  --evidence: light-dark(#daf1fb, #1c3845);
+  --solid: #0a7096;
+}
+/* A filled block of the project's colour. Everything on it turns white. */
+[data-solid] {
+  --ink: #ffffff;
+  --ink-2: rgb(255 255 255 / 0.9);
+  --evidence-ink-2: rgb(255 255 255 / 0.9);
+  --trace: #ffffff;
+  --rule: rgb(255 255 255 / 0.35);
+  --control: rgb(255 255 255 / 0.75);
+  background: var(--solid);
+  color: #ffffff;
 }
 
 @theme inline {
@@ -212,5 +264,6 @@
     --on-trace: #ffffff;
     --absent: #8a5a00;
   }
+  [data-hue] { --trace: #23262b; --evidence: #ffffff; --evidence-ink-2: #565c65; }
   [data-shell] { display: none !important; }
 }

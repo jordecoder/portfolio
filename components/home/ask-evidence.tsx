@@ -4,6 +4,7 @@ import { AskEvidenceDemo } from "./ask-evidence-demo";
 
 export function AskEvidence() {
   return (
+    <div data-hue="agentic-rag">
     <Section
       id="ask"
       title="Ask the evidence"
@@ -16,5 +17,6 @@ export function AskEvidence() {
     >
       <AskEvidenceDemo />
     </Section>
+    </div>
   );
 }

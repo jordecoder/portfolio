@@ -39,7 +39,7 @@
 }
 
 .firstWeek {
-  --dot: var(--evidence-ink-2);
+  --dot: color-mix(in oklab, var(--trace) 55%, var(--evidence));
 }
 .firstWeek .stack {
   --per-row: var(--first);
@@ -64,7 +64,7 @@
   border-bottom: 1px solid var(--evidence-ink-2);
 }
 .week {
-  --dot: var(--evidence-ink-2);
+  --dot: var(--trace);
   position: relative;
   z-index: 1;
   flex: none;

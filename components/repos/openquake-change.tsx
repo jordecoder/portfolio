@@ -12,7 +12,7 @@ const lastLine = firstLine + lines.length - 1;
 /** All five lines sit twelve spaces deep in the file. The excerpt starts where they do. */
 const indent = Math.min(...lines.map((line) => line.length - line.trimStart().length));
 
-/** Weight and tone do the work that colour usually does: cobalt is kept for links. */
+/** Weight and tone do the work that colour usually does: the project's colour is kept for links. */
 function Highlighted({ line }: { line: string }) {
   if (line.trimStart().startsWith("#")) return <span className={code.comment}>{line}</span>;
   return line.split(/\b(elif|and|pass)\b/).map((part, i) =>

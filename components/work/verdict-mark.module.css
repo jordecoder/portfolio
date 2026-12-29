@@ -1,10 +1,10 @@
 .mark {
   display: block;
-  color: var(--ink);
+  color: var(--trace);
 }
 .box {
   fill: none;
-  stroke: var(--evidence-ink-2);
+  stroke: color-mix(in oklab, currentColor 60%, var(--evidence));
   stroke-width: 1.5;
 }
 .allow,
@@ -13,7 +13,12 @@
   opacity: 0;
   transition: opacity var(--dur-fast) ease;
 }
-.allow,
+.allow {
+  fill: var(--bad);
+}
+.mark[data-safe] .allow {
+  fill: var(--good);
+}
 .escalate {
   fill: currentColor;
 }
@@ -35,5 +40,8 @@
   }
   .box {
     stroke: CanvasText;
+  }
+  .mark .allow {
+    fill: CanvasText;
   }
 }

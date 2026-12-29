@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** One project reads as one piece, so its parts sit closer together than the sections of the home page. */
-const close = "py-8! md:py-10! lg:py-14!";
+const close = "scroll-mt-0! py-8! md:py-10! lg:py-14!";
 
 /** The one picture each project earns. A project without one goes straight to the words. */
 const visuals: Partial<Record<WorkSlug, { id: string; title: string; body: ReactNode }>> = {
@@ -53,9 +53,9 @@ export default async function CaseStudyPage({ params }: Props) {
   const extra = single ? item.links.filter((id) => !claimById[item.claims[0]].sources.includes(id)) : [];
 
   return (
-    <article>
-      <PageHeader title={item.title} lead={item.summary}>
-        <Facts work={item} stack className="border-t border-rule pt-6 md:grid-cols-2 lg:grid-cols-[4fr_3fr_2fr_3fr]">
+    <article data-hue={item.slug}>
+      <PageHeader title={item.title} lead={item.summary} solid>
+        <Facts work={item} stack className="md:grid-cols-2 lg:grid-cols-[4fr_3fr_2fr_3fr]">
           {!single && (
             <div className="md:col-span-full">
               <dt className="type-small text-ink-2">Go straight to</dt>
@@ -109,7 +109,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         ))}
         <p className="border-t border-rule pt-8">
-          Next: <TextLink href={`/work/${next.slug}`} tone="evidence" className="inline-flex min-h-11 items-center">{next.title}</TextLink>
+          Next: <span data-hue={next.slug}><TextLink href={`/work/${next.slug}`} tone="evidence" className="inline-flex min-h-11 items-center">{next.title}</TextLink></span>
         </p>
       </Section>
     </article>

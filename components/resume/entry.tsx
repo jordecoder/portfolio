@@ -42,7 +42,7 @@ export function Entry({
   const source = proof ? sourceById[proof] : undefined;
   const study = work.find(({ slug }) => link === `/work/${slug}`)?.title ?? title;
   return (
-    <article data-part="entry" className={row}>
+    <article data-part="entry" data-hue={link?.replace("/work/", "")} className={row}>
       <div data-part="head" className="lg:col-span-6 lg:col-start-4 lg:row-start-1">
         <h3 className="leading-snug font-semibold [font-stretch:104%]">
           {title}

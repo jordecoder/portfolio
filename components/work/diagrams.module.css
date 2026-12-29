@@ -9,9 +9,9 @@
   border-radius: 4px;
 }
 .mine {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--page);
+  background: var(--solid);
+  border-color: var(--solid);
+  color: #ffffff;
 }
 .steps {
   display: grid;
@@ -82,12 +82,12 @@
   top: 0.4rem;
   width: 0.75rem;
   height: 0.75rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--trace);
   border-radius: 50%;
   background: var(--page);
 }
 .stages > li[data-gate]::before {
-  background: var(--ink);
+  background: var(--trace);
 }
 .stages > li:not(:last-child)::after {
   content: "";
@@ -101,7 +101,7 @@
 .otherwise {
   margin-top: 0.75rem;
   padding-left: 0.875rem;
-  border-left: 2px solid var(--ink);
+  border-left: 2px solid var(--trace);
 }
 @media (min-width: 64rem) {
   .stages {
@@ -156,6 +156,7 @@
   height: 0.625rem;
   margin-left: -0.25rem;
   top: 0.25rem;
+  background: var(--bad);
 }
 .motor {
   position: absolute;
@@ -171,7 +172,7 @@
   inset: -1px auto -1px -1px;
   width: calc(var(--x) + 1px);
   border-radius: 2px 0 0 2px;
-  background: var(--ink);
+  background: var(--trace);
 }
 .second {
   position: absolute;

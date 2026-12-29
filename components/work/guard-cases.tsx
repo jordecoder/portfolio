@@ -92,7 +92,7 @@ function Marks({ cases, gate, className }: { cases: readonly GuardCase[]; gate: 
   return (
     <div aria-hidden="true" className={cx("grid max-w-[24rem] grid-cols-9 gap-1.5", className)}>
       {cases.map((c) => (
-        <VerdictMark key={c.id} verdict={c[gate].verdict} className="w-full" />
+        <VerdictMark key={c.id} verdict={c[gate].verdict} safe={c.safe} className="w-full" />
       ))}
     </div>
   );

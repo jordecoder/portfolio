@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { SourceLink } from "@/components/evidence/source-link";
+import { OpenQuakeChange } from "@/components/repos/openquake-change";
 import { cx } from "@/components/ui/cx";
+import { Panel } from "@/components/ui/panel";
 import { Section } from "@/components/ui/section";
 import { TextLink } from "@/components/ui/text-link";
 import { CommandExpiry } from "@/components/work/diagrams";
@@ -11,6 +13,7 @@ import { claimById } from "@/content/claims";
 import { sourceById } from "@/content/sources";
 import { work, workBySlug, type Work } from "@/content/work";
 
+const merged = claimById["openquake-merged"];
 const film = sourceById["robot-video"];
 const filmUrl = film.url ?? "";
 
@@ -19,7 +22,7 @@ export function SelectedWork() {
   const { sentinel, openquake, internsearch, robot } = workBySlug;
   return (
     <Section id="work" title="Selected work">
-      <Row>
+      <Row work={sentinel}>
         <div className="lg:col-span-4">
           <Words work={sentinel} />
           <Facts work={sentinel} className="mt-6">
@@ -35,15 +38,20 @@ export function SelectedWork() {
         </div>
         <div className="lg:col-span-8"><GuardCases size="compact" /></div>
       </Row>
-      <Row>
-        <WordsBesideFacts work={openquake} />
+      <Row work={openquake}>
+        <div className="lg:col-span-4">
+          <Words work={openquake} />
+          <Facts work={openquake} className="mt-6" />
+          <Links><CaseLink work={openquake} /></Links>
+        </div>
+        <OpenQuakeChange className="lg:col-span-8" sources={merged.sources} limit={merged.limit} />
       </Row>
-      <Row>
+      <Row work={internsearch}>
         <WordsBesideFacts work={internsearch} />
         <div className="lg:col-span-12"><WeeklyListings size="compact" /></div>
       </Row>
-      <Row>
-        <div className="lg:col-span-5">
+      <Row work={robot}>
+        <div className="lg:col-span-4">
           <Words work={robot} />
           <Facts work={robot} className="mt-6" />
           <Links>
@@ -53,11 +61,11 @@ export function SelectedWork() {
             </TextLink>
           </Links>
         </div>
-        <CommandExpiry className="lg:col-span-6 lg:col-start-7" />
+        <Panel className="lg:col-span-8"><CommandExpiry /></Panel>
       </Row>
       {work.filter((w) => !w.featured).map((w) => (
-        <article key={w.slug} className="grid gap-x-6 border-t border-rule py-6 lg:grid-cols-12">
-          <h3 className="type-subhead lg:col-span-4">{w.title}</h3>
+        <article key={w.slug} data-hue={w.slug} className="grid gap-x-6 border-t border-rule py-6 lg:grid-cols-12">
+          <h3 className="type-subhead text-trace lg:col-span-4">{w.title}</h3>
           <p className="mt-1 max-w-[60ch] text-ink-2 lg:col-span-6 lg:mt-0">{w.summary}</p>
           <div className="lg:col-span-2 lg:-mt-2 lg:justify-self-end"><CaseLink work={w} /></div>
         </article>
@@ -66,14 +74,14 @@ export function SelectedWork() {
   );
 }
 
-function Row({ children }: { children: ReactNode }) {
-  return <article className="grid gap-x-6 gap-y-8 border-t border-rule py-12 lg:grid-cols-12">{children}</article>;
+function Row({ work: w, children }: { work: Work; children: ReactNode }) {
+  return <article data-hue={w.slug} className="grid gap-x-6 gap-y-8 border-t border-rule py-12 lg:grid-cols-12">{children}</article>;
 }
 
 function Words({ work: w }: { work: Work }) {
   return (
     <>
-      <h3 className="type-subhead">{w.title}</h3>
+      <h3 className="type-heading text-trace">{w.title}</h3>
       <p className="type-lead mt-2 max-w-[44ch]">{w.summary}</p>
     </>
   );

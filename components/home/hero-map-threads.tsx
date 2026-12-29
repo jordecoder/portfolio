@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./hero-map.module.css";
 
-type Thread = { claim: string; paths: readonly string[] };
+type Thread = { claim: string; hue?: string; paths: readonly string[]; stubs: readonly string[] };
 type Drawing = { weight: number; threads: readonly Thread[] };
 type Point = readonly [x: number, y: number];
 
@@ -12,7 +12,7 @@ const DELAYS = [0, 150, 270, 360, 420];
 /** How far before a corner a line starts to turn, in pixels: across the page, and down the margin. */
 const BEND = 9;
 const TURN = 14;
-/** Level stretch before a line reaches the sand. */
+/** Level stretch before a line reaches its block. */
 const LEVEL = 14;
 /** White space kept between any text and a line turning past it. */
 const CLEAR = 18;
@@ -60,6 +60,7 @@ function measure(map: HTMLElement): Drawing {
   };
   const groups = [...map.querySelectorAll<HTMLElement>("[data-claim]")].map((row) => ({
     claim: row.dataset.claim!,
+    hue: row.dataset.hue,
     from: underline(row.querySelector('[data-end="claim"]')!),
     to: [...row.querySelectorAll('[data-end="source"]')].map(underline),
   }));
@@ -67,9 +68,13 @@ function measure(map: HTMLElement): Drawing {
   if (getComputedStyle(map).getPropertyValue("--thread").trim() === "down") {
     // Narrow: out of the claim's left end, down the margin and into each source.
     const x = weight / 2;
-    const threads = groups.map(({ claim, from, to }) => ({
+    const list = map.querySelector<HTMLElement>("[data-claim] ul")!;
+    const edge = list.getBoundingClientRect().left - origin.left;
+    const threads = groups.map(({ claim, hue, from, to }) => ({
       claim,
-      paths: to.map((s) => trace([[from.left, from.y], [x, from.y], [x, s.y], [s.left, s.y]], TURN)),
+      hue,
+      paths: to.map((s) => trace([[from.left, from.y], [x, from.y], [x, s.y], [edge, s.y]], TURN)),
+      stubs: to.map((s) => `M${at(edge)} ${at(s.y)}H${at(s.left)}`),
     }));
     return { weight, threads };
   }
@@ -77,8 +82,8 @@ function measure(map: HTMLElement): Drawing {
   // Wide: every line climbs at one shared angle and straightens at one shared edge, so lines never cross
   // and lines from the same claim peel off one after another. The angle is 45 degrees, or steeper when
   // a line of text is in the way.
-  const sand = map.querySelector("[data-source]")!.getBoundingClientRect().left - origin.left;
-  const join = sand - LEVEL;
+  const edge = map.querySelector("[data-source]")!.getBoundingClientRect().left - origin.left;
+  const join = edge - LEVEL;
   const text = document.createRange();
   const words = [...map.querySelectorAll("[data-text]")].flatMap((el) => {
     text.selectNodeContents(el);
@@ -99,12 +104,14 @@ function measure(map: HTMLElement): Drawing {
       }
     }
   }
-  const threads = groups.map(({ claim, from, to }) => ({
+  const threads = groups.map(({ claim, hue, from, to }) => ({
     claim,
+    hue,
+    stubs: to.map((s) => `M${at(edge)} ${at(s.y)}H${at(s.left)}`),
     paths: to.map((s) => {
       const drop = Math.abs(s.y - from.y);
-      if (drop <= 1) return trace([[from.right, from.y], [s.left, s.y]], BEND);
-      return trace([[from.right, from.y], [join - drop * run, from.y], [join, s.y], [s.left, s.y]], BEND);
+      if (drop <= 1) return trace([[from.right, from.y], [edge, s.y]], BEND);
+      return trace([[from.right, from.y], [join - drop * run, from.y], [join, s.y], [edge, s.y]], BEND);
     }),
   }));
   return { weight, threads };
@@ -178,13 +185,16 @@ export function HeroThreads() {
       aria-hidden="true"
       style={drawing ? ({ "--weight": `${drawing.weight}px` } as CSSProperties) : undefined}
     >
-      {drawing?.threads.map(({ claim, paths }, i) =>
+      {/* On the block, the line turns white and runs on into the source's underline. */}
+      {drawing?.threads.map(({ claim, stubs }) => stubs.map((d, n) => <path key={`${claim}-stub-${n}`} d={d} className={styles.stub} />))}
+      {drawing?.threads.map(({ claim, hue, paths }, i) =>
         paths.map((d, n) => (
           <path
             key={`${claim}-${n}`}
             d={d}
             pathLength={1}
             className={styles.thread}
+            data-hue={hue}
             data-on={(active?.claim === claim && (active.source < 0 || active.source === n)) || undefined}
             style={{ "--delay": `${DELAYS[i] ?? 420}ms` } as CSSProperties}
           />

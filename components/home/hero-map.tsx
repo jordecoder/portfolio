@@ -36,9 +36,11 @@ const rows = heroClaimIds.map((id) => {
 /** Positions on the wide layout's grid of half rows. `--foot` is the step an underline stands on. */
 const foot = (step: number) => ({ "--foot": step }) as CSSProperties;
 const before = (row: number) => rows.slice(0, row).reduce((n, r) => n + r.sources.length, 0);
-const sourceFoot = (row: number, n: number) => 2 * (before(row) + n + 1) + row + 1;
-const claimFoot = (row: number) => 11 + 5 * row;
-const steps = 2 * before(rows.length) + rows.length + 2;
+const sourceFoot = (row: number, n: number) => 2 * (before(row) + n + 1) + 2 * row + 1;
+const claimFoot = (row: number) => 11 + 6 * row;
+const steps = 2 * (before(rows.length) + rows.length);
+/** A block starts in the gap above its first source and runs down to its last. */
+const block = (row: number, count: number) => ({ "--from": 2 * (before(row) + row) + 1, "--span": 2 * (count + 1) }) as CSSProperties;
 
 /** "docs/evaluation.md" as folder and file, so tight layouts can drop the folder. */
 const splitRef = (ref = "") => {
@@ -47,7 +49,7 @@ const splitRef = (ref = "") => {
 };
 
 /**
- * Claims on white, sources on sand, joined by the lines HeroThreads draws.
+ * Claims on white, sources on a block of their project's colour, joined by the lines HeroThreads draws.
  * In the HTML each claim is followed by its own sources, so the order holds with no script.
  */
 export function HeroMap() {
@@ -63,7 +65,8 @@ export function HeroMap() {
           </div>
           <ul className={styles.claims}>
             {rows.map(({ claim, work, from, note, sources }, i) => (
-              <li key={claim.id} className={styles.row} data-claim={claim.id}>
+              <li key={claim.id} className={styles.row} data-claim={claim.id} data-hue={work.slug}>
+                <span aria-hidden="true" className={styles.block} style={block(i, sources.length)} data-solid />
                 <p className={`type-subhead ${styles.claim}`} style={foot(claimFoot(i))} data-text>
                   <Link href={`/work/${work.slug}`}>
                     <span className={styles.end} data-end="claim">{claim.short}</span>
@@ -74,7 +77,7 @@ export function HeroMap() {
                   {claim.limit && <span className="sr-only">What this does not show: </span>}
                   {note}
                 </p>
-                <ul className={styles.sources}>
+                <ul className={styles.sources} data-solid>
                   {sources.map((s, n) => {
                     const [folder, file] = splitRef(s.ref);
                     return (

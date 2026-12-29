@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
-/** Sand means evidence. This is the only filled surface on the site, so never nest one in another. */
+/** A tinted panel means evidence. It takes the colour of the project around it. Never nest one in another. */
 export function Panel({
   as: Tag = "div",
   className,

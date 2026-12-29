@@ -2,7 +2,6 @@ import Link from "next/link";
 import { profile } from "@/content/profile";
 import { Container } from "@/components/ui/container";
 import { isPage } from "@/components/ui/href";
-import { Mono } from "@/components/ui/mono";
 import { Section } from "@/components/ui/section";
 import { TextLink } from "@/components/ui/text-link";
 import { CopyEmail } from "./copy-email";
@@ -18,13 +17,11 @@ const pages = [
   { href: "/#repositories", label: "Repositories" },
   { href: "/resume", label: "Résumé" },
   { href: "/fit", label: "Job fit" },
-  { href: "/resume.json", label: <Mono>resume.json</Mono> },
-  { href: "/llms.txt", label: <Mono>llms.txt</Mono> },
 ];
 
 export function SiteFooter() {
   return (
-    <footer data-shell className="border-t border-rule">
+    <footer data-shell data-solid>
       <Section id="contact" title="Contact" intro="Email me about anything here, including the work with no public link.">
         <div className="grid gap-x-6 gap-y-8 lg:grid-cols-12 lg:items-end">
           <div className="@container lg:col-span-8">

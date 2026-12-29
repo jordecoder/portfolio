@@ -59,7 +59,7 @@ function Sources() {
           <div key={s.name} className="type-small grid grid-cols-[8.5rem_1fr] items-center">
             <dt>{s.name}</dt>
             <dd className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-2 rounded-r-[2px] bg-evidence-ink-2" style={{ width: `calc((100% - 3.5rem) * ${s.count / most})` }} />
+              <span aria-hidden="true" className="h-2 rounded-r-[2px] bg-trace" style={{ width: `calc((100% - 3.5rem) * ${s.count / most})` }} />
               {thousands(s.count)}
             </dd>
           </div>

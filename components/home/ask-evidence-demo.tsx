@@ -83,7 +83,7 @@ export function AskEvidenceDemo() {
                   }}
                   className={cx(
                     "press type-small min-h-11 rounded-[6px] border px-3.5 py-2 text-left hover:border-ink",
-                    current ? "border-ink inset-ring inset-ring-ink" : "border-control",
+                    current ? "border-transparent bg-(--solid) text-[#fff]" : "border-control",
                   )}
                 >
                   {question}

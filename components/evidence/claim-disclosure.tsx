@@ -37,7 +37,7 @@ export function ClaimDisclosure({ claimId, form = "text", label, showWork = true
 
   if (sources.every((s) => !("url" in s))) {
     return (
-      <div className={cx("@container w-full", className)}>
+      <div data-hue={claim.work} className={cx("@container w-full", className)}>
         <div className={styles.row}>
           {words}
           <span className={cx("type-small text-absent", styles.count)}>No public link</span>
@@ -48,7 +48,7 @@ export function ClaimDisclosure({ claimId, form = "text", label, showWork = true
   }
 
   return (
-    <details open={defaultOpen} className={cx("@container w-full", styles.disclosure, className)}>
+    <details data-hue={claim.work} open={defaultOpen} className={cx("@container w-full", styles.disclosure, className)}>
       <summary className={styles.row}>
         <span aria-hidden="true" className={styles.mark} />
         {words}
