@@ -10,7 +10,7 @@
   [data-print="hide"] { display: none !important; }
 
   [data-resume] {
-    /* Black on white, whichever theme and lens are on screen. */
+    /* Black on white, whichever theme is on screen. */
     --ink: black;
     --ink-2: black;
     --trace: black;

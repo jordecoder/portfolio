@@ -4,7 +4,7 @@ import { work, workBySlug } from "@/content/work";
 
 export const size = shareSize;
 export const contentType = "image/png";
-/** One wording for all six: Next.js reads a fixed `alt` here, and per-page text would stop the images being built ahead. */
+/** One wording for every project: Next.js reads a fixed `alt` here, and per-page text would stop the images being built ahead. */
 export const alt = "The project's name and what came of it.";
 
 export const dynamicParams = false;
