@@ -30,8 +30,8 @@ export const work: readonly Work[] = [
     open: { id: "sentinel-repo", label: "Code" },
     dates: "Oct 2026 to Dec 2026",
     team: "Student team, one role each",
-    mine: "The recovery Guard, the approval service and the analytics dashboard",
-    stack: ["Python", "Kubernetes", "React", "TypeScript", "Ollama", "Qwen3", "SQLite"],
+    mine: "The recovery Guard, the approval service and the observability dashboard",
+    stack: ["Python", "Kubernetes", "Ollama", "Qwen3", "Chaos Mesh", "React", "TypeScript", "SQLite"],
     claims: ["guard-replay", "dell-award", "sentinel-dashboard", "rca-39-of-50"],
     sections: [
       { heading: "The problem", body: [
@@ -67,27 +67,36 @@ export const work: readonly Work[] = [
   {
     slug: "internsearch",
     title: "InternSearch",
-    result: "Collected 3,600+ internship listings from 535 companies",
-    summary: "Checks job boards and career pages every hour, scores each listing and publishes the good ones. An AI service tailors applications and runs mock interviews.",
+    result: "Found that 635 of 720 hourly runs never started",
+    summary: "A live internship board that checks job sites, scores each listing and publishes the good ones. I set its reliability targets, built its monitoring and gave it a timer that restarts itself.",
     open: { id: "intern-live", label: "Live site" },
     dates: "Jun 2026 to Dec 2026",
     team: "My own project",
-    mine: "Design, pipeline, API and frontend",
-    stack: ["Python", "FastAPI", "Claude API", "Playwright", "SQLite", "GitHub Actions", "React"],
-    claims: ["internsearch-ai", "internsearch-agent", "internsearch-volume", "internsearch-uptime"],
+    mine: "Design, pipeline, monitoring, API and frontend",
+    stack: ["Python", "GitHub Actions", "Prometheus", "Grafana", "Docker", "FastAPI", "Claude API", "Playwright", "SQLite", "React"],
+    claims: ["internsearch-schedule", "internsearch-slo", "internsearch-monitoring", "internsearch-alerts", "internsearch-volume", "internsearch-ai", "internsearch-agent"],
     sections: [
       { heading: "The problem", body: [
         "Internships in Singapore are spread over company career pages, job boards and applicant tracking systems. Checking them by hand is slow, and the good ones close quickly.",
       ] },
       { heading: "The pipeline", body: [
-        "Every hour the pipeline pulls from Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn and others, and turns each posting into the same shape. A stable ID built from the source, company, title and link means fetching a posting twice changes nothing.",
+        "Each run pulls from Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn and others, and turns each posting into the same shape. A stable ID built from the source, company, title and link means fetching a posting twice changes nothing.",
         "Each listing is scored from 0 to 100 on role, skills, location, timing and degree. Strong matches go out as Telegram messages and the public dashboard refreshes.",
       ] },
-      { heading: "Choices that kept it running", body: [
-        "It runs on free infrastructure: SQLite for storage and GitHub Actions as the scheduler. There is one writer, so a larger database would add cost without fixing anything.",
+      { heading: "Finding the missing runs", body: [
+        "Over 30 days, 98.9% of runs succeeded, so the job looked healthy. But that figure only counts runs that exist. When I counted the hours that should have had a run, only 85 of 720 did. GitHub's scheduler had skipped most of them, and it keeps no record of a run it never starts.",
+        "So the board now has three targets, each measured over 30 days: 98% of runs succeed, 90% of hours have a run, and the live data is under two hours old 95% of the time. Each has an error budget, which is how much failure the target allows.",
+        "A timer now starts the job instead. It waits, starts the job, checks the live data and then starts itself again. GitHub's scheduler stays on as the backup, and restarts the timer if it ever stops.",
+      ] },
+      { heading: "Alerts worth reading", body: [
+        "A Python exporter turns GitHub's run history into metrics. Prometheus checks them against the targets, Grafana draws them and Alertmanager sends the alerts to Telegram.",
+        "Alerts fire on burn rate, meaning how fast the error budget is being spent. The usual urgent alert looks at the last hour, which suits a service with many requests a second. This job runs once an hour, so mine looks at the last six. Each alert also stays on for a few hours after it clears. Otherwise one good run would end it, and the next gap would send it all over again.",
+      ] },
+      { heading: "Keeping it free", body: [
+        "It runs on free infrastructure: SQLite for storage and GitHub Actions for the jobs. There is one writer, so a larger database would add cost without fixing anything.",
       ] },
     ],
-    links: ["intern-live", "intern-repo", "intern-history", "intern-sources", "intern-tests"],
+    links: ["intern-live", "intern-repo", "intern-slo", "intern-monitoring", "intern-history", "intern-sources", "intern-tests"],
     featured: true,
   },
   {

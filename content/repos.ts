@@ -12,7 +12,7 @@ export type RepoEntry = {
   kind: "own" | "team" | "contribution";
 };
 export const repos: readonly RepoEntry[] = [
-  { repo: "jordecoder/internsearch", title: "InternSearch", what: "Hourly internship pipeline, API and dashboard", role: "My own project", language: "Python", lastPush: "2026-12-29", work: "internsearch", kind: "own" },
+  { repo: "jordecoder/internsearch", title: "InternSearch", what: "Internship pipeline, its monitoring, API and dashboard", role: "My own project", language: "Python", lastPush: "2026-12-29", work: "internsearch", kind: "own" },
   { repo: "sitwansuey/csc3104_sentinel", title: "Sentinel", what: "Kubernetes diagnosis and guarded recovery", role: "Team project: Guard, approvals, dashboard", language: "Python", lastPush: "2026-12-29", work: "sentinel", kind: "team" },
   { repo: "gem/oq-engine", title: "OpenQuake Engine", what: "Earthquake hazard and risk engine", role: "Contributor: 1 pull request merged", href: "https://github.com/gem/oq-engine/pull/12213", language: "Python", lastPush: "2026-12-29", work: "openquake", kind: "contribution" },
   { repo: "sitwansuey/inf2004_embedded_systems", title: "Line-following robot", what: "Real-time firmware for a two-wheeled robot", role: "Team project: motion control", language: "C", lastPush: "2026-11-25", work: "robot", kind: "team" },

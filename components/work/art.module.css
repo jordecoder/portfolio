@@ -19,7 +19,7 @@
 }
 
 /* Sentinel */
-.count { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1; font-weight: 650; font-stretch: 115%; letter-spacing: -0.03em;}
+.count, .figure { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1; font-weight: 650; font-stretch: 115%; letter-spacing: -0.03em;}
 .count::before { --count: 0; counter-reset: n var(--count); content: counter(n); }
 .cell, .caught { fill: var(--tone-1); }
 .crossLate { fill: none; stroke: var(--tone-3); stroke-width: 3; stroke-linecap: round; }
@@ -38,10 +38,8 @@
 @keyframes spread { from { scale: 0.05; opacity: 0.9; } to { scale: 1.25; opacity: 0; } }
 
 /* InternSearch */
-.bar { fill: var(--tone-2); }
-.bar[data-peak] { fill: var(--tone-3); }
-.board .bar { transform-origin: bottom; }
-@keyframes grow { from { scale: 1 0.04; } }
+.hours { fill: none; stroke: var(--tone-1); stroke-width: 7; stroke-linecap: round; }
+.ran { fill: var(--trace); }
 
 /* Robot */
 .track { fill: none; stroke: var(--tone-1); stroke-width: 18; stroke-linecap: round; }
@@ -105,7 +103,7 @@
   & .guard { animation: pass 1400ms linear both; }
   & .dot { animation: shake 620ms var(--ease-out) var(--d) both; }
   & .ring { animation: spread 1500ms var(--ease-out) var(--d) both; }
-  & .bar { animation: grow 620ms var(--ease-out) var(--d) both; }
+  & .ran { animation: appear 240ms var(--ease-out) var(--d) both; }
   & .robot { animation: drive 2000ms var(--ease-in-out) both; }
   & .trail { animation: trail 2000ms var(--ease-in-out) both; }
   & .kept { animation: keep 460ms var(--ease-out) var(--d) both; }

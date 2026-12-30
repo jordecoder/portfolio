@@ -26,6 +26,7 @@ const SENT_PIN = `${SENT}/blob/509a07ff779cd6790e9bb1f92c8d2ecc1c18ec57`;
 const BOT = "https://github.com/sitwansuey/inf2004_embedded_systems";
 const BOT_PIN = `${BOT}/blob/d1795a29529ab33fc43524cc0909f9918d9bff68`;
 const INT = "https://github.com/jordecoder/internsearch";
+const INT_PIN = `${INT}/blob/78d9ee9114d7b6b76597a430144196d0ed52bba8`;
 const WORK = "https://github.com/jordecoder/work-samples";
 
 const list = [
@@ -39,7 +40,7 @@ const list = [
   { id: "guard-cases", kind: "data", title: "Test cases", detail: "Every case, its label and the reason expected from the Guard.", url: `${SENT_PIN}/data/experimentation/guard/v1/cases.json`, ref: "guard/v1/cases.json", date: "2026-11-04" },
   { id: "guard-commit", kind: "commit", title: "Commit", detail: "Adds the versioned cases and the script that scores them.", url: `${SENT}/commit/dcfdcb139d1e0f018ba71ef1ad33edbf926063d4`, ref: "dcfdcb1", date: "2026-11-04" },
   { id: "guard-readme", kind: "document", title: "Guard rules", detail: "Every rule and the reason code it returns.", url: `${SENT_PIN}/services/guard/README.md`, ref: "services/guard/README.md" },
-  { id: "rca-report", kind: "document", title: "Run report", detail: "39 of 50 cases, with the confidence interval and why the team calls it exploratory.", url: `${SENT_PIN}/docs/evaluation/rcaeval/README.md`, ref: "rcaeval/README.md" },
+  { id: "rca-report", kind: "document", title: "Run report", detail: "39 of 50 cases, with the score for chance, the confidence interval and why the team calls it exploratory.", url: `${SENT_PIN}/evidence/evaluation/rcaeval/strat50-ob/README.md`, ref: "strat50-ob/README.md", date: "2026-11-20" },
   { id: "dashboard-pr", kind: "pull-request", title: "Pull request", detail: "Adds the read-only dashboard over the incident journals.", url: `${SENT}/pull/82`, ref: "csc3104_sentinel#82", date: "2026-11-07" },
 
   { id: "approval-commit", kind: "commit", title: "Approval service", detail: "Adds the approval service, remote workers and their tests.", url: `${SENT}/commit/1285461053e22af5d701593512ef6d888ee26d65`, ref: "1285461", date: "2026-11-11" },
@@ -50,7 +51,12 @@ const list = [
   { id: "intern-sources", kind: "repository", title: "Connectors", detail: "One connector for each job site: 11 in all.", url: `${INT}/tree/main/backend/sources`, ref: "backend/sources" },
   { id: "intern-agent", kind: "repository", title: "Agent code", detail: "The browser agent that pre-fills application forms.", url: `${INT}/tree/main/backend/agent`, ref: "backend/agent" },
   { id: "intern-tests", kind: "repository", title: "Tests", detail: "145 test functions in 20 files.", url: `${INT}/tree/main/backend/tests`, ref: "backend/tests" },
-  { id: "intern-workflow", kind: "document", title: "Workflow", detail: "The GitHub Actions schedule that runs the pipeline.", url: `${INT}/blob/main/.github/workflows/job-monitor.yml`, ref: "job-monitor.yml" },
+  { id: "intern-slo", kind: "document", title: "Objectives", detail: "The three objectives, how each is measured and why each target was chosen.", url: `${INT_PIN}/docs/slo.md#objectives`, ref: "docs/slo.md", date: "2026-12-30" },
+  { id: "intern-baseline", kind: "document", title: "30-day figures", detail: "Run success, schedule coverage and data freshness over the last 30 days, beside the best 30 days on record.", url: `${INT_PIN}/docs/slo.md#baseline`, ref: "docs/slo.md", date: "2026-12-30" },
+  { id: "intern-timer", kind: "document", title: "Hourly timer", detail: "The workflow that waits, starts the job, checks the live data and starts itself again.", url: `${INT_PIN}/.github/workflows/timer.yml`, ref: "timer.yml", date: "2026-12-30" },
+  { id: "intern-monitoring", kind: "document", title: "Monitoring setup", detail: "What each part of the monitoring stack does, and how to run it.", url: `${INT_PIN}/monitoring/README.md`, ref: "monitoring/README.md", date: "2026-12-30" },
+  { id: "intern-rules", kind: "document", title: "Alert rules", detail: "The burn-rate alerts, as Prometheus reads them.", url: `${INT_PIN}/monitoring/prometheus/rules.yml`, ref: "prometheus/rules.yml", date: "2026-12-30" },
+  { id: "intern-alerts", kind: "document", title: "Alert design", detail: "Why the usual alert windows don't suit an hourly job, and the replay over past data.", url: `${INT_PIN}/docs/slo.md#alerts`, ref: "docs/slo.md", date: "2026-12-30" },
 
   { id: "robot-commit", kind: "commit", title: "First commit", detail: "My first version of the motor code: 401 lines added across 3 files.", url: `${BOT}/commit/05c43336790109fa4dc55f1e6069b7094ff09ad1`, ref: "05c4333", date: "2026-10-13" },
   { id: "robot-motion", kind: "document", title: "Design guide", detail: "The motor, PID and encoder design, its interfaces and its stop rules.", url: `${BOT_PIN}/app_program/subsystem2/README.md`, ref: "subsystem2/README.md" },

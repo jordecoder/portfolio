@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { WorkSlug } from "@/content/claims";
 import replay from "@/content/data/guard-replay.json";
-import { laterWeeks, peakIndex } from "./weekly-data";
+import slots from "@/content/data/internsearch-slots.json";
 import styles from "./art.module.css";
 
 /*
@@ -62,21 +62,24 @@ function OpenQuake() {
   );
 }
 
-/** New listings in each week since July 2026, from the pipeline's own record. */
+/** The 30 days to 30 December 2026, one column a day and one row an hour. The hours that had a run are filled in. */
 function InternSearch() {
-  const [left, base, tall] = [54, 312, 188];
-  const step = (640 - left * 2) / laterWeeks.length;
+  const [left, top, across, down] = [83, 118, 15.9, 9.2];
+  const [days, hours] = [slots.slots / 24, 24];
   return (
     <>
       <p className={styles.reading}>
-        <span className="type-small">New listings each week</span>
+        <span className={styles.figure}>{slots.ran.length}</span>
+        <span className="type-small">of {slots.slots} hours had a run</span>
       </p>
       <Board>
-        {laterWeeks.map((w, i) => {
-          const h = (w.count / laterWeeks[peakIndex].count) * tall;
+        <path d={Array.from({ length: hours }, (_, h) => `M${left + 3.5} ${(top + h * down).toFixed(1)}h${(days * across - 7).toFixed(1)}`).join("")}
+          strokeDasharray={`6 ${(across - 6).toFixed(1)}`} className={styles.hours} />
+        {slots.ran.map((n) => {
+          const day = Math.floor(n / 24);
           return (
-            <rect key={w.start} x={(left + i * step + 2.5).toFixed(1)} y={(base - h).toFixed(1)} width={(step - 5).toFixed(1)} height={h.toFixed(1)}
-              rx="4" data-peak={i === peakIndex || undefined} className={styles.bar} style={wait(520 * (1 - (1 - i / laterWeeks.length) ** 1.6))} />
+            <rect key={n} x={(left + day * across).toFixed(1)} y={(top + (n % 24) * down - 3.5).toFixed(1)} width="13" height="7" rx="3.5"
+              className={styles.ran} style={wait(150 + (day / days) * 900)} />
           );
         })}
       </Board>

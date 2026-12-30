@@ -36,13 +36,13 @@ export const roles: readonly Role[] = [
 
 export const projects: readonly Project[] = [
   {
-    id: "sentinel", title: "Sentinel", stack: "Python, Ollama, Qwen3, Kubernetes, Docker, React", start: "2026-10", end: "2026-12", href: "/work/sentinel",
+    id: "sentinel", title: "Sentinel", stack: "Python, Kubernetes, Ollama, Qwen3, Chaos Mesh, React", start: "2026-10", end: "2026-12", href: "/work/sentinel",
     bullets: [
-      { text: "Placed 2nd at the Dell Innovate Award 2026, shortlisted as a finalist to present Sentinel at Dell.", claim: "dell-award" },
+      { text: "Placed 2nd at the Dell Innovate Award 2026 with AI agents that diagnose and repair Kubernetes incidents.", claim: "dell-award" },
       { text: "Owned the recovery Guard, checking each AI-proposed fix against live cluster state, security and resource limits.", claim: "guard-replay" },
       { text: "Blocked every unsafe fix in a 74-case replay of five planners (basic checks blocked none), including a Qwen3 planner that was unsafe in 24 of 36 prompt-injection trials, without refusing a safe fix.", claim: "guard-replay" },
-      { text: "Developed the human-in-the-loop approval service and React analytics dashboard.", claim: "sentinel-dashboard" },
-      { text: "Co-built an LLM root-cause agent that found the faulty service in 39 of 50 RCAEval cases (78%).", claim: "rca-39-of-50" },
+      { text: "Co-built an LLM root-cause agent that found the faulty service in 39 of 50 RCAEval cases (78% vs 24% chance).", claim: "rca-39-of-50" },
+      { text: "Developed the human-in-the-loop approval service and React observability dashboard.", claim: "sentinel-dashboard" },
     ],
   },
   {
@@ -50,18 +50,17 @@ export const projects: readonly Project[] = [
     bullets: [
       { text: "Co-designing an AI agent for client Nippon Koei that turns earthquake questions into approved OpenQuake runs.", claim: "aagis-agent" },
       { text: "Led the design of the team's AWS deployment: Claude Haiku on Bedrock, Fargate containers, RDS and S3.", claim: "aagis-aws" },
-      { text: "Modelled shaking for all 64,909 Koto buildings with Japanese soil data, then estimated damage to 20,648 timber buildings with published fragility curves, matching hand calculations.", claim: "aagis-buildings" },
-      { text: "Audited the team's accuracy benchmark against seismograph records, fixing a wrong model choice and removing unsourced data. Predictions then fell within 1.5x in 7 of 10 cases, missing only the 2011 Tohoku earthquake.", claim: "aagis-audit" },
+      { text: "Modelled shaking for 64,909 Koto buildings and estimated damage to 20,648, matching hand calculations.", claim: "aagis-buildings" },
+      { text: "Audited the team's accuracy benchmark and fixed its errors, after which 7 of 10 predictions fell within 1.5x.", claim: "aagis-audit" },
     ],
   },
   {
-    id: "internsearch", title: "InternSearch", stack: "Python, FastAPI, Claude API, Playwright, SQLite", start: "2026-06", end: "2026-12", href: "/work/internsearch",
+    id: "internsearch", title: "InternSearch", stack: "Python, GitHub Actions, Prometheus, Grafana, Docker", start: "2026-06", end: "2026-12", href: "/work/internsearch",
     bullets: [
-      { text: "Shipped a FastAPI service on the Claude API that tailors application packs and runs mock interviews.", claim: "internsearch-ai" },
-      { text: "Built a Playwright browser agent that pre-fills job application forms, calling Claude only for free-text answers.", claim: "internsearch-agent" },
-      { text: "Ingested 3,600+ deduplicated listings from 535 companies via 10+ REST API and HTML sources, with retries.", claim: "internsearch-volume" },
-      { text: "Ran hourly GitHub Actions jobs gated by 145 pytest tests: 2,014 successful runs over 153 consecutive days.", claim: "internsearch-uptime" },
-      { text: "Added JWT auth, rate limiting and error monitoring that captures every unhandled error with its stack trace.", claim: "internsearch-ai" },
+      { text: "Defined 3 service level objectives (SLOs) with error budgets for a live internship board: 98% run success, 90% schedule coverage and 95% data freshness over 30 days.", claim: "internsearch-slo" },
+      { text: "Found that only 85 of 720 hourly slots had run, although 98.9% of runs succeeded, because GitHub's scheduler skipped most of them. Built a self-restarting hourly timer to take over.", claim: "internsearch-schedule" },
+      { text: "Built its monitoring stack in Docker Compose: custom Python exporter, Prometheus, Grafana and Alertmanager.", claim: "internsearch-monitoring" },
+      { text: "Cut new urgent alerts from 6.2 to 0.1 a day in a replay of past data, tuning burn-rate alerts sent to Telegram.", claim: "internsearch-alerts" },
     ],
   },
   {
