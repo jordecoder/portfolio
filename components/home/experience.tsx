@@ -9,7 +9,7 @@ import { formatRange } from "@/lib/format";
 const line: Record<string, string> = {
   nvidia: "Built a RAG assistant that drafts evidence-backed investigation reports.",
   lyza: "Taught Python and computational thinking.",
-  azendian: "Designed data models and SQL pipelines for all five Singapore polytechnics.",
+  azendian: "Designed data models and SQL pipelines for multiple higher education institutions in Singapore.",
 };
 
 type Entry = { id: string; title: string; place: string; words?: string; dates: string; href?: string };

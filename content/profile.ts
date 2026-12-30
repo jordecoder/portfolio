@@ -2,7 +2,7 @@ export const profile = {
   name: "Jordan Goh",
   role: "DevOps and AI engineer in training",
   location: "Singapore",
-  email: "jordangohjk@gmail.com",
+  email: "cseowkia@gmail.com",
   github: "https://github.com/jordecoder",
   githubUser: "jordecoder",
   linkedin: "https://linkedin.com/in/jordangohjk",

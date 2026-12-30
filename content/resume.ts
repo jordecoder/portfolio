@@ -28,7 +28,7 @@ export const roles: readonly Role[] = [
   {
     id: "azendian", title: "Data Engineering Intern", org: "Azendian Solutions", start: "2022-07", end: "2023-01",
     bullets: [
-      { text: "Designed erwin data models of machine learning outputs and drift for all five Singapore polytechnics.", claim: "azendian-models" },
+      { text: "Designed erwin data models of machine learning outputs and drift for multiple higher education institutions in Singapore.", claim: "azendian-models" },
       { text: "Authored source-to-target mappings and built SQL ETL pipelines producing business intelligence (BI) datasets.", claim: "azendian-models" },
     ],
   },
@@ -48,10 +48,10 @@ export const projects: readonly Project[] = [
   {
     id: "aagis", title: "AAGIS", stack: "Python, OpenQuake, LangGraph, AWS, Docker", start: "2026-10", end: "present", href: "/work/aagis",
     bullets: [
-      { text: "Co-designing an AI agent for client Nippon Koei that turns earthquake questions into approved OpenQuake runs.", claim: "aagis-agent" },
-      { text: "Led the design of the team's AWS deployment: Claude Haiku on Bedrock, Fargate containers, RDS and S3.", claim: "aagis-aws" },
-      { text: "Modelled shaking for all 64,909 Koto buildings with Japanese soil data, then estimated damage to 20,648 timber buildings with published fragility curves, matching hand calculations.", claim: "aagis-buildings" },
-      { text: "Audited the team's accuracy benchmark against seismograph records, fixing a wrong model choice and removing unsourced data. Predictions then fell within 1.5x in 7 of 10 cases, missing only the 2011 Tohoku earthquake.", claim: "aagis-audit" },
+      { text: "Co-designing an AI agent for a Japanese engineering consultancy that turns earthquake questions into approved OpenQuake runs.", claim: "aagis-agent" },
+      { text: "Led the design of the team's AWS deployment, covering the AI model, containers, database and storage.", claim: "aagis-aws" },
+      { text: "Modelled shaking for tens of thousands of buildings with Japanese soil data, then estimated damage to timber buildings with published fragility curves, matching hand calculations.", claim: "aagis-buildings" },
+      { text: "Audited the team's accuracy benchmark against real seismograph records, correcting the choice of model and removing data without a source.", claim: "aagis-audit" },
     ],
   },
   {
